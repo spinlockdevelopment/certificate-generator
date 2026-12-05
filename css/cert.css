@@ -171,11 +171,13 @@
 .body-text {
   font-family: var(--font-body-ff);
   font-size: var(--fs-body);
-  line-height: 1.75;
+  line-height: var(--body-lh, 1.75);
   color: var(--ink-mid);
   text-align: center;
   width: 88%;
   margin-bottom: var(--sp-para-hr-below);
+  white-space: pre-wrap;      /* same line breaks + spacing in view and edit mode */
+  overflow-wrap: break-word;
 }
 .body-text em { font-style: italic; color: var(--ink); }
 
@@ -291,3 +293,69 @@
 [contenteditable] { outline: none; cursor: text; }
 [contenteditable]:hover { box-shadow: 0 0 0 1.5px rgba(184,149,58,0.2); border-radius: 1px; }
 [contenteditable]:focus { box-shadow: 0 0 0 1.5px rgba(184,149,58,0.45); border-radius: 1px; }
+
+/* ─── Border style: Modern ───────────────────────────── */
+/* Flat paper, one heavy accent frame with a fine secondary line inside it,
+   and short solid bars in place of the classic triple rules and ornaments. */
+.cert.border-modern { background-image: none; }
+.cert.border-modern::before,
+.cert.border-modern::after,
+.cert.border-modern .corner-tl-alt,
+.cert.border-modern .corner-br-alt { display: none; }
+
+.cert.border-modern .border-outer {
+  inset: calc(var(--border-margin) - 10px);
+  border: 8px solid var(--accent);
+}
+.cert.border-modern .border-inner {
+  inset: calc(var(--border-margin) + 4px);
+  border: 1px solid var(--gold);
+}
+
+.cert.border-modern .rule-thin,
+.cert.border-modern .rule-gold { display: none; }
+.cert.border-modern .rule-mid  { width: 56px; border-top: 3px solid var(--accent); }
+
+.cert.border-modern .orn-dot,
+.cert.border-modern .orn-diamond,
+.cert.border-modern .orn-line:last-child { display: none; }
+.cert.border-modern .orn-line { width: 32px; height: 2px; background: var(--gold); }
+
+.cert.border-modern .gold-bar { width: 56px; height: 2px; background: var(--gold); }
+
+/* ─── Landscape ──────────────────────────────────────── */
+/* The page is wide but short, so the header goes sideways: logo to the left
+   of the org name + title block. The text column stays centred on the page
+   (empty 1fr on the right balances the logo's 1fr on the left). That frees
+   ~100px of height for the body and signatures. */
+.cert.landscape .top-section {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.cert.landscape .cross-wrap {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  justify-self: end;
+  margin: 0 calc(var(--sp-logo) + 8px) 0 0;   /* Logo spacing slider = gap beside logo */
+}
+.cert.landscape .top-section > :not(.cross-wrap) { grid-column: 2; }
+.cert.landscape #logo-img {
+  width:  calc(120px * var(--logo-scale));
+  height: calc(120px * var(--logo-scale));
+}
+.cert.landscape .body-text { width: 86%; }
+.cert.landscape .sig-block { width: 80%; }
+
+/* ─── Border style: Lite ─────────────────────────────── */
+/* Corner brackets only; no framing lines. */
+.cert.border-lite .border-outer,
+.cert.border-lite .border-inner { display: none; }
+
+/* ─── Border style: None ─────────────────────────────── */
+.cert.border-none .border-outer,
+.cert.border-none .border-inner,
+.cert.border-none::before,
+.cert.border-none::after,
+.cert.border-none .corner-tl-alt,
+.cert.border-none .corner-br-alt { display: none; }

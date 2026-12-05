@@ -57,6 +57,18 @@
   --font-heading: 'Cinzel', Georgia, serif;
   --font-body-ff: 'EB Garamond', Georgia, serif;
 
+  /* App chrome (toolbar + panel). Tuned for legibility on low-quality
+     touchscreens: text ≥ 7:1 on its surface, borders visible, sans UI face. */
+  --ui-font:      system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ui-bg:        #24211F;   /* toolbar + panel surface */
+  --ui-raised:    #34302C;   /* inputs, buttons */
+  --ui-raised-hi: #423D38;   /* hover */
+  --ui-border:    #6A625A;
+  --ui-text:      #F4F0EA;   /* primary text, ~14:1 */
+  --ui-text-2:    #D2CAC0;   /* labels, ~10:1 */
+  --ui-gold:      #E8C266;   /* active / brand, ~9:1 */
+  --ui-hit:       40px;      /* min touch target */
+
   /* Cert dimensions (overwritten by JS setMode()) */
   --w: 816px;
   --h: 1056px;

@@ -1,5 +1,5 @@
 // js/store.js
-import { SIZE_MODES, FONT_PAIRS, PALETTES, DEFAULT_CERT_DATA, DEFAULT_SPACING } from './config.js';
+import { FONT_PAIRS, PALETTES, BORDER_STYLES, ORIENTATIONS, DEFAULT_CERT_DATA, DEFAULT_SPACING, certDims } from './config.js';
 
 const CARD_STOCK_LABELS = { '#FDFAF2': 'Ivory', '#FAFAF8': 'Paper White' };
 
@@ -15,20 +15,24 @@ function syncCardStockUI(bg) {
 
 import { load, persistState as storagePersist, loadState } from './storage.js';
 import { applyCSSVars, applyFontPair, scaleCert, adjustSpacing, renderSigs } from './cert-render.js';
-import { toHTML } from './body-text.js';
+import { toHTML, cleanLegacyBody } from './body-text.js';
+
+// Clamp saved format values to options that exist (old or hand-edited files).
+const pick = (i, list) => (Number.isInteger(+i) && list[+i] ? +i : 0);
+const oneOf = (v, list, dflt) => (list.includes(v) ? v : dflt);
 
 function applyMode(store, mode) {
   store.sizeMode = mode;
-  const m = SIZE_MODES[mode];
+  const m = certDims(mode, store.orientation);
   document.documentElement.style.setProperty('--w', m.w + 'px');
   document.documentElement.style.setProperty('--h', m.h + 'px');
   document.getElementById('print-size').textContent =
-    '@page { size: 8.5in 11in; margin: ' + m.pageMargin + '; }\n' +
+    '@page { size: ' + m.pageSize + '; margin: ' + m.pageMargin + '; }\n' +
     '@media print {\n' +
     '  .cert-outer { width: ' + m.certW + ' !important; height: ' + m.certH + ' !important; }\n' +
     '  .cert        { width: ' + m.certW + ' !important; height: ' + m.certH + ' !important; }\n' +
     '}';
-  scaleCert(mode);
+  scaleCert(mode, store.orientation);
   adjustSpacing();
 }
 
@@ -42,6 +46,8 @@ export function initStore() {
     paletteIndex:  DEFAULT_CERT_DATA.format.paletteIndex,
     sizeMode:      DEFAULT_CERT_DATA.format.sizeMode,
     cardStock:     DEFAULT_CERT_DATA.format.cardStock,
+    orientation:   DEFAULT_CERT_DATA.format.orientation,
+    borderStyle:   DEFAULT_CERT_DATA.format.borderStyle,
 
     // ── Content state ──
     content: { ...DEFAULT_CERT_DATA.content, sigs: [...DEFAULT_CERT_DATA.content.sigs] },
@@ -50,9 +56,6 @@ export function initStore() {
     panelOpen: false,
     activeTab: 'style',
 
-    // ── Config arrays for Alpine template loops ──
-    fontPairs: FONT_PAIRS,
-    palettes:  PALETTES,
 
     // ── Persist entire state to one localStorage blob ──
     persistState() {
@@ -96,16 +99,19 @@ export function initStore() {
     // ── Load state from a parsed JSON object (from file upload) ──
     loadFromData(data) {
       const c = { ...DEFAULT_CERT_DATA.content, ...data.content };
+      c.body = cleanLegacyBody(c.body);
       const f = { ...DEFAULT_CERT_DATA.format,  ...data.format  };
 
       // Apply format fields
       this.fontSizes     = { ...DEFAULT_CERT_DATA.format.fontSizes, ...(f.fontSizes || {}) };
       this.spacing       = { ...DEFAULT_SPACING, ...(f.spacing || {}) };
       this.borderMargin  = +(f.borderMargin ?? 63);
-      this.fontPairIndex = +f.fontPairIndex;
-      this.paletteIndex  = +f.paletteIndex;
+      this.fontPairIndex = pick(f.fontPairIndex, FONT_PAIRS);
+      this.paletteIndex  = pick(f.paletteIndex, PALETTES);
       this.sizeMode      = f.sizeMode;
       this.cardStock     = f.cardStock;
+      this.orientation   = oneOf(f.orientation, ORIENTATIONS, 'portrait');
+      this.borderStyle   = oneOf(f.borderStyle, BORDER_STYLES.map(b => b.value), 'classic');
 
       applyCSSVars(this);
       applyFontPair(FONT_PAIRS[this.fontPairIndex]);
@@ -177,6 +183,8 @@ export function initStore() {
       this.paletteIndex  = DEFAULT_CERT_DATA.format.paletteIndex;
       this.sizeMode      = DEFAULT_CERT_DATA.format.sizeMode;
       this.cardStock     = DEFAULT_CERT_DATA.format.cardStock;
+      this.orientation   = DEFAULT_CERT_DATA.format.orientation;
+      this.borderStyle   = DEFAULT_CERT_DATA.format.borderStyle;
 
       // Content
       this.content = { ...DEFAULT_CERT_DATA.content, sigs: [...DEFAULT_CERT_DATA.content.sigs] };
@@ -200,20 +208,35 @@ export function initStore() {
 
     // ── Style tab ──
     setPalette(i) {
-      this.paletteIndex = +i;
-      this.cardStock = PALETTES[i].cream;
+      this.paletteIndex = pick(i, PALETTES);
+      this.cardStock = PALETTES[this.paletteIndex].cream;
       applyCSSVars(this);
       this.persistState();
       syncCardStockUI(this.cardStock);
     },
 
     setFontPair(i) {
-      this.fontPairIndex = +i;
-      applyFontPair(FONT_PAIRS[i]);
+      this.fontPairIndex = pick(i, FONT_PAIRS);
+      applyFontPair(FONT_PAIRS[this.fontPairIndex]);
+      adjustSpacing();
       this.persistState();
     },
 
     setSizeMode(mode) { applyMode(this, mode); this.persistState(); },
+
+    setOrientation(o) {
+      this.orientation = oneOf(o, ORIENTATIONS, 'portrait');
+      applyCSSVars(this);
+      applyMode(this, this.sizeMode);
+      this.persistState();
+    },
+
+    setBorderStyle(v) {
+      this.borderStyle = oneOf(v, BORDER_STYLES.map(b => b.value), 'classic');
+      applyCSSVars(this);
+      adjustSpacing();
+      this.persistState();
+    },
 
     setCardStock(color) {
       this.cardStock = color;
@@ -232,6 +255,8 @@ export function initStore() {
         paletteIndex:  this.paletteIndex,
         cardStock:     this.cardStock,
         sizeMode:      this.sizeMode,
+        orientation:   this.orientation,
+        borderStyle:   this.borderStyle,
       };
     },
 
@@ -253,14 +278,17 @@ export function initStore() {
       const saved = loadState();
       if (saved) {
         this.content = { ...DEFAULT_CERT_DATA.content, ...saved.content };
+        this.content.body = cleanLegacyBody(this.content.body);
         const f = { ...DEFAULT_CERT_DATA.format, ...saved.format };
         this.fontSizes     = { ...DEFAULT_CERT_DATA.format.fontSizes, ...(f.fontSizes || {}) };
         this.spacing       = { ...DEFAULT_SPACING, ...(f.spacing || {}) };
         this.borderMargin  = +(f.borderMargin ?? 63);
-        this.fontPairIndex = +f.fontPairIndex;
-        this.paletteIndex  = +f.paletteIndex;
+        this.fontPairIndex = pick(f.fontPairIndex, FONT_PAIRS);
+        this.paletteIndex  = pick(f.paletteIndex, PALETTES);
         this.sizeMode      = f.sizeMode;
         this.cardStock     = f.cardStock;
+        this.orientation   = oneOf(f.orientation, ORIENTATIONS, 'portrait');
+        this.borderStyle   = oneOf(f.borderStyle, BORDER_STYLES.map(b => b.value), 'classic');
       }
 
       // Fallback for empty fields (stale localStorage)
