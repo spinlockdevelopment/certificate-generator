@@ -32,7 +32,9 @@ Fonts: **Cinzel** (display/headings, weights 400/600/700) + **EB Garamond** (bod
 - **Alpine.js v3** (CDN): `Alpine.store('cert')` in `js/store.js` is the single source of truth for all state — format settings, toolbar controls, signatures, panel open state
 - **File structure:** `css/` (base, cert, toolbar, panel, print) + `js/` (config, storage, cert-render, body-text, store)
 - **Format panel:** Always-visible 240px right rail on desktop (≥769px); bottom sheet toggled by Format button on mobile (<769px). `scaleCert()` in `js/cert-render.js` subtracts panel width on desktop.
-- **Color palettes** and **font pairs** defined in `js/config.js`. All 5 font pairs loaded upfront from Google Fonts to avoid FOUT on font swap.
+- **Color palettes**, **font pairs** and **border styles** defined in `js/config.js`; saved by index/value, so append only. The Style tab `<option>` lists in `index.html` mirror them. All font pairs loaded upfront from Google Fonts to avoid FOUT on font swap.
+- **Orientation** (`portrait`/`landscape`) swaps dimensions via `certDims()` in `js/config.js`; border style and orientation are `.border-modern` / `.landscape` classes on `.cert`.
+- **Body text:** the store's raw string (`*em*` markup, `\n` line breaks) is the source of truth; never parse the element's HTML back to text. `.body-text` uses `white-space: pre-wrap` and all editable fields are `contenteditable="plaintext-only"`.
 - `@media print` static block in `css/print.css`; `@page` and cert print dimensions written dynamically to `<style id="print-size">` by `applyMode()` on each toggle
 - `print-color-adjust: exact` applied to borders and corners for color-critical print rendering
 - Parchment texture: inline SVG `feTurbulence` data URIs — renders on screen, stripped on print via `background-image: none !important`

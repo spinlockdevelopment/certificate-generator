@@ -1,5 +1,6 @@
 // js/cert-render.js
-import { SIZE_MODES, PALETTES } from './config.js';
+import { PALETTES, BORDER_STYLES, certDims } from './config.js';
+import { makePlainEditable } from './body-text.js';
 
 export function applyCSSVars(state) {
   const r = document.documentElement.style;
@@ -35,7 +36,7 @@ export function applyCSSVars(state) {
   r.setProperty('--border-margin', (state.borderMargin ?? 63) + 'px');
 
   // Palette colors
-  const p = PALETTES[state.paletteIndex];
+  const p = PALETTES[state.paletteIndex] || PALETTES[0];
   r.setProperty('--accent',    p.accent);
   r.setProperty('--accent-lt', p.accentLt);
   r.setProperty('--gold',      p.gold);
@@ -43,16 +44,23 @@ export function applyCSSVars(state) {
   r.setProperty('--ink',       p.ink);
   r.setProperty('--ink-mid',   p.inkMid);
   r.setProperty('--ink-muted', p.inkMuted);
+
+  // Border style + orientation are layout classes on the certificate itself
+  const cert = document.querySelector('.cert');
+  BORDER_STYLES.forEach(b => cert.classList.toggle('border-' + b.value, state.borderStyle === b.value));
+  cert.classList.toggle('landscape',     state.orientation === 'landscape');
 }
 
 export function applyFontPair(pair) {
   const r = document.documentElement.style;
-  r.setProperty('--font-heading', `'${pair.heading}', Georgia, serif`);
-  r.setProperty('--font-body-ff', `'${pair.bodyFf}', Georgia, serif`);
+  const fb = pair.fallback || 'Georgia, serif';
+  r.setProperty('--font-heading', `'${pair.heading}', ${fb}`);
+  r.setProperty('--font-body-ff', `'${pair.bodyFf}', ${fb}`);
+  r.setProperty('--body-lh', pair.bodyLh || 1.75);   // sans needs less leading than serif
 }
 
-export function scaleCert(sizeMode) {
-  const m      = SIZE_MODES[sizeMode];
+export function scaleCert(sizeMode, orientation) {
+  const m      = certDims(sizeMode, orientation);
   const panelW = window.innerWidth >= 769 ? 240 : 0;
   const availW = window.innerWidth  - 40 - panelW;
   const availH = window.innerHeight - 54 - 76;
@@ -111,14 +119,14 @@ export function renderSigs(data) {
 
     const name = document.createElement('div');
     name.className = 'sig-name';
-    name.contentEditable = 'true';
+    makePlainEditable(name);
     name.spellcheck = false;
     name.textContent = s.name;
     unit.appendChild(name);
 
     const title = document.createElement('div');
     title.className = 'sig-title';
-    title.contentEditable = 'true';
+    makePlainEditable(title);
     title.spellcheck = false;
     title.textContent = s.title;
     unit.appendChild(title);

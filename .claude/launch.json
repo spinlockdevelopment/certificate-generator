@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "static",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-c",
+        "import http.server as h\nclass S(h.ThreadingHTTPServer): request_queue_size = 128  # default 5 drops the browser's parallel requests\nclass H(h.SimpleHTTPRequestHandler):\n    def end_headers(self): self.send_header('Cache-Control', 'no-store'); super().end_headers()\nS(('127.0.0.1', 8765), H).serve_forever()"
+      ],
+      "port": 8765
+    }
+  ]
+}

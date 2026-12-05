@@ -2,7 +2,11 @@
 
 A single-file HTML certificate of recognition for the Springfield Volunteer Fire Department. No build tools, no server, no dependencies beyond Google Fonts.
 
+**Live:** https://spinlockdevelopment.github.io/certificate-generator/ (GitHub Pages, deployed from `main`)
+
 ## Usage
+
+Use the live link above, or run it locally:
 
 1. Place `index.html` and `vfd_logo.png` in the same folder.
 2. Open `index.html` in Chrome or Edge.
@@ -17,13 +21,24 @@ All edits are saved automatically to `localStorage` and restored on next open.
 | Field | How to edit |
 |---|---|
 | Recipient name | Click the name and type |
-| Body text | Click the paragraph; wrap words in `*asterisks*` for italic emphasis |
+| Body text | Click the paragraph; wrap words in `*asterisks*` for italic emphasis. Line breaks and blank lines are kept |
 | Org name, title, date, signatures | Click any field and type |
 | Logo | Hover the logo and click **Change Logo** to upload a file |
 
+## Style Options
+
+In the **Style** tab of the side panel:
+
+| Setting | Options |
+|---|---|
+| Font Style | Classic (Cinzel + EB Garamond), Modern (Jost), Formal (Bodoni Moda + Crimson Pro) |
+| Color Palette | Crimson & Gold (fire), EMS Blue & White |
+| Border Style | Classic (double border, corner brackets, ornaments), Lite (corner brackets only), Modern (bold frame, flat paper), None |
+| Orientation | Portrait, Landscape (logo sits beside the heading to save height) |
+
 ## Print Sizes
 
-Use the **Print Size** toggle in the toolbar to choose between two modes:
+Use **Print Size** in the side panel to choose between two modes (either orientation):
 
 | Mode | Output | Intended use |
 |---|---|---|
