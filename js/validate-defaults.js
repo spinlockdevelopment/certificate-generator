@@ -33,6 +33,10 @@ export function validateDefaults(d, { borderStyles, orientations, sizeModes }) {
   const f = d?.format;
   if (!f?.fontSizes || !f?.spacing || typeof f.borderMargin !== 'number' || !sizeModes.includes(f.sizeMode))
     errs.push('"format" needs fontSizes, spacing, numeric borderMargin and a known sizeMode');
+  // Optional link back to a host app: a path on this site or an https URL, never javascript: or the like.
+  const b = d?.app?.back;
+  if (b !== undefined && (typeof b?.label !== 'string' || !b.label || typeof b?.href !== 'string' || !/^(\/(?!\/)|https:\/\/)/.test(b.href)))
+    errs.push('"app.back" needs a label and an href that starts with / or https://');
   if (errs.length) throw new Error(errs.join('\n'));
   return d;
 }
