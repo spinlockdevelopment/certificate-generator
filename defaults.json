@@ -12,7 +12,6 @@
 
   "palettes": [
     { "name": "Crimson & Gold",   "accent": "#8B0000", "accentLt": "#A52020", "gold": "#B8953A", "cream": "#FDFAF2", "ink": "#1A1A1A", "inkMid": "#3A3330", "inkMuted": "#6B6560" },
-    { "name": "EMS Blue & White", "accent": "#0A4A94", "accentLt": "#1D63B5", "gold": "#6F94C2", "cream": "#FAFAF8", "ink": "#0D1B2E", "inkMid": "#2A3A50", "inkMuted": "#5A6A80" },
     { "name": "EMS Blue & Gold",  "accent": "#0B2F66", "accentLt": "#1D4D94", "gold": "#C29A3A", "cream": "#FDFAF2", "ink": "#0D1B2E", "inkMid": "#2A3A50", "inkMuted": "#5A6A80" }
   ],
 
@@ -28,7 +27,7 @@
 
   "presets": [
     { "id": "fire", "label": "Fire", "fontPairIndex": 0, "paletteIndex": 0, "logoIndex": 0, "borderStyle": "classic", "orientation": "portrait"  },
-    { "id": "ems",  "label": "EMS",  "fontPairIndex": 1, "paletteIndex": 2, "logoIndex": 1, "borderStyle": "modern",  "orientation": "landscape" }
+    { "id": "ems",  "label": "EMS",  "fontPairIndex": 1, "paletteIndex": 1, "logoIndex": 1, "borderStyle": "modern",  "orientation": "landscape" }
   ],
   "defaultPreset": "fire",
 

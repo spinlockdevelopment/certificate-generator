@@ -34,7 +34,7 @@ In the **Style** tab of the side panel:
 | Setting | Options |
 |---|---|
 | Logo | Fire Department, EMS Service (an uploaded image shows as "Uploaded image"). Switching applies that logo's style, the same as its reset below, but keeps your text and sizes |
-| Color Palette | Crimson & Gold (fire), EMS Blue & White, EMS Blue & Gold |
+| Color Palette | Crimson & Gold (fire), EMS Blue & Gold |
 | Font Style | Classic (Cinzel + EB Garamond), Modern (Jost), Formal (Bodoni Moda + Crimson Pro) |
 | Border Style | Classic (double border, corner brackets, ornaments), Lite (corner brackets only), Modern (bold frame, flat paper), None |
 | Orientation | Portrait, Landscape (logo sits beside the heading to save height) |
