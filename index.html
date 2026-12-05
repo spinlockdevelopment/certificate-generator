@@ -599,6 +599,12 @@ document.getElementById('logo-wrap').addEventListener('click', () => {
 document.getElementById('logo-input').addEventListener('change', e => {
   const file = e.target.files[0];
   if (!file) return;
+  // The logo is kept in localStorage, which a host app on the same site shares (about 5 MB in all).
+  if (file.size > 500 * 1024) {
+    alert('That image is too large (over 500 KB). Use a smaller PNG.');
+    e.target.value = '';
+    return;
+  }
   const reader = new FileReader();
   reader.onload = ev => {
     Alpine.store('cert').setCustomLogo(ev.target.result);
