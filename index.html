@@ -21,6 +21,8 @@
 <!-- ─── Toolbar ──────────────────────────────────────────── -->
 <div class="toolbar">
 
+  <!-- app.back in defaults.json: a link back to the host app (a Home Screen app has no back button) -->
+  <a class="toolbar-back" id="app-back" hidden x-data :class="{ 'panel-open': $store.cert.panelOpen }"></a>
   <span class="toolbar-brand" id="app-title"></span>
 
   <button class="format-trigger-btn"
@@ -454,7 +456,7 @@
 </div>
 
 <script type="module">
-import Alpine from 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/module.esm.js';
+import Alpine from './js/vendor/alpine.esm.min.js';
 import { initStore } from './js/store.js';
 import { initBodyText, makePlainEditable } from './js/body-text.js';
 import { scaleCert, adjustSpacing } from './js/cert-render.js';
@@ -464,6 +466,12 @@ import { APP, FONTS_URL, FONT_PAIRS, PALETTES, LOGOS, CARD_STOCKS, PRESETS } fro
 //    x-effect finds its options when it first sets the value.
 document.title = APP.title || '';
 document.getElementById('app-title').textContent = APP.title || '';
+if (APP.back) {
+  const back = document.getElementById('app-back');
+  back.href = APP.back.href;
+  back.textContent = '‹ ' + APP.back.label;
+  back.hidden = false;
+}
 if (FONTS_URL) document.getElementById('fonts-css').href = FONTS_URL;
 
 function fillSelect(sel, items) {

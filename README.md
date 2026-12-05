@@ -1,6 +1,6 @@
 # Certificate Generator
 
-An HTML certificate of recognition generator. All default text, logos, colors, fonts and presets come from one file, `defaults.json`. No build tools and no dependencies beyond Google Fonts and Alpine.js.
+An HTML certificate of recognition generator. All default text, logos, colors, fonts and presets come from one file, `defaults.json`. No build tools; Alpine.js is vendored in `js/vendor/`, so the only outside requests are Google Fonts.
 
 **Live:** https://spinlockdevelopment.github.io/certificate-generator/ (GitHub Pages, deployed from `main`)
 
@@ -75,6 +75,8 @@ The selected size is saved and restored automatically.
 Edit `defaults.json`; no code changes are needed. To add a logo, put the file in `logos/` (or use a full URL) and append it to `logos`. Append to `palettes`, `fontPairs` and `logos` rather than reordering them, because saved certificates refer to them by position. `presets` sets the "Reset to …" menu items and the style each logo switches to; `defaultPreset` picks the one used on first load. Leave `content.date` empty to default to tomorrow.
 
 For a hosted tenant (e.g. Cloudflare), serve a different, complete `defaults.json` at the same path, such as one merged from KV values, and serve logos from R2. If the file is missing or invalid, the page shows what is wrong.
+
+Set `app.back` (`{ "href": "/", "label": "Back" }`) to show a link back to a host app in the toolbar; on a phone it floats at the bottom left. Crouse VFD serves this repo as a git submodule at `work.spindev-apps.com/certificate/` behind its sign-in, with `defaults.json` merged from KV.
 
 ## Design Notes
 

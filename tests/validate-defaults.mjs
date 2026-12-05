@@ -17,4 +17,7 @@ rejects('preset bad border', broken(d => { d.presets[0].borderStyle = 'x'; }), /
 rejects('unknown default',   broken(d => { d.defaultPreset = 'police'; }),    /defaultPreset/);
 rejects('missing content',   broken(d => { delete d.content.orgName; }),      /content/);
 rejects('bad size mode',     broken(d => { d.format.sizeMode = 'A4'; }),      /sizeMode/);
+rejects('back to script',    broken(d => { d.app.back = { href: 'javascript:alert(1)', label: 'Back' }; }), /app\.back/);
+rejects('back off-site //',  broken(d => { d.app.back = { href: '//evil.example', label: 'Back' }; }), /app\.back/);
+validateDefaults(broken(d => { d.app.back = { href: '/', label: 'Back' }; }), layout);
 console.log('validate-defaults: ok');
