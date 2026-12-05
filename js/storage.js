@@ -11,6 +11,10 @@ export function load(field, fallback = null) {
   return v !== null ? v : fallback;
 }
 
+export function remove(field) {
+  try { localStorage.removeItem(key(field)); } catch(e) {}
+}
+
 // Persists full { content, format } state — matches DEFAULT_CERT_DATA shape.
 // Caller is responsible for merging field-level defaults before passing the blob.
 export function persistState(blob) {

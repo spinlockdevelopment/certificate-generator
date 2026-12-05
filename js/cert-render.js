@@ -72,6 +72,9 @@ export function scaleCert(sizeMode, orientation) {
   outer.style.height = Math.round(m.h * scale) + 'px';
 }
 
+// Several calls in one frame (e.g. resetAll) collapse into one measurement:
+// a second pass would measure with the first pass's margins already applied.
+let spacingFrame = 0;
 export function adjustSpacing() {
   const presentedTo = document.querySelector('.presented-to');
   const sigRule     = document.getElementById('sig-rule');
@@ -79,7 +82,8 @@ export function adjustSpacing() {
   presentedTo.style.marginTop = '0';
   sigRule.style.marginBottom  = '0';
 
-  requestAnimationFrame(() => {
+  cancelAnimationFrame(spacingFrame);
+  spacingFrame = requestAnimationFrame(() => {
     const content = document.querySelector('.content');
     const cs      = getComputedStyle(content);
     const innerH  = content.offsetHeight

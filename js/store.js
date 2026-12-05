@@ -1,19 +1,17 @@
 // js/store.js
-import { FONT_PAIRS, PALETTES, BORDER_STYLES, ORIENTATIONS, DEFAULT_CERT_DATA, DEFAULT_SPACING, certDims } from './config.js';
-
-const CARD_STOCK_LABELS = { '#FDFAF2': 'Ivory', '#FAFAF8': 'Paper White' };
+import { FONT_PAIRS, PALETTES, LOGOS, PRESETS, CARD_STOCKS, NEW_SIGNATURE, DEFAULT_PRESET, presetFormat, BORDER_STYLES, ORIENTATIONS, DEFAULT_CERT_DATA, DEFAULT_SPACING, certDims } from './config.js';
 
 function syncCardStockUI(bg) {
   const swatch = document.getElementById('cardstock-swatch');
   const label  = document.getElementById('cardstock-label');
   if (swatch) swatch.style.background = bg;
-  if (label)  label.textContent = CARD_STOCK_LABELS[bg] ?? 'Custom';
+  if (label)  label.textContent = CARD_STOCKS.find(c => c.color === bg)?.name ?? 'Custom';
   document.querySelectorAll('#cardstock-menu .tb-dropdown-item').forEach(b => {
     b.classList.toggle('active', b.dataset.bg === bg);
   });
 }
 
-import { load, persistState as storagePersist, loadState } from './storage.js';
+import { load, save, remove, persistState as storagePersist, loadState } from './storage.js';
 import { applyCSSVars, applyFontPair, scaleCert, adjustSpacing, renderSigs } from './cert-render.js';
 import { toHTML, cleanLegacyBody } from './body-text.js';
 
@@ -44,6 +42,8 @@ export function initStore() {
     borderMargin:  DEFAULT_CERT_DATA.format.borderMargin,
     fontPairIndex: DEFAULT_CERT_DATA.format.fontPairIndex,
     paletteIndex:  DEFAULT_CERT_DATA.format.paletteIndex,
+    logoIndex:     DEFAULT_CERT_DATA.format.logoIndex,
+    customLogo:    false,   // an uploaded image (localStorage 'logo') overrides logoIndex
     sizeMode:      DEFAULT_CERT_DATA.format.sizeMode,
     cardStock:     DEFAULT_CERT_DATA.format.cardStock,
     orientation:   DEFAULT_CERT_DATA.format.orientation,
@@ -105,9 +105,10 @@ export function initStore() {
       // Apply format fields
       this.fontSizes     = { ...DEFAULT_CERT_DATA.format.fontSizes, ...(f.fontSizes || {}) };
       this.spacing       = { ...DEFAULT_SPACING, ...(f.spacing || {}) };
-      this.borderMargin  = +(f.borderMargin ?? 63);
+      this.borderMargin  = +(f.borderMargin ?? DEFAULT_CERT_DATA.format.borderMargin);
       this.fontPairIndex = pick(f.fontPairIndex, FONT_PAIRS);
       this.paletteIndex  = pick(f.paletteIndex, PALETTES);
+      this.logoIndex     = pick(f.logoIndex, LOGOS);
       this.sizeMode      = f.sizeMode;
       this.cardStock     = f.cardStock;
       this.orientation   = oneOf(f.orientation, ORIENTATIONS, 'portrait');
@@ -129,6 +130,7 @@ export function initStore() {
       document.querySelector('.body-text').innerHTML        = toHTML(c.body);
       renderSigs(c.sigs);
 
+      this.applyLogo();
       syncCardStockUI(this.cardStock);
       this.persistState();
     },
@@ -173,18 +175,22 @@ export function initStore() {
       this.persistState();
     },
 
-    // ── Reset everything (content + format) back to factory defaults ──
-    resetAll() {
+    // ── Reset everything (content + format) to the defaults plus a preset (id from defaults.json) ──
+    resetAll(preset = DEFAULT_PRESET) {
       // Format
-      this.fontSizes     = { ...DEFAULT_CERT_DATA.format.fontSizes };
+      const f = { ...DEFAULT_CERT_DATA.format, ...presetFormat(preset) };
+      this.fontSizes     = { ...f.fontSizes };
       this.spacing       = { ...DEFAULT_SPACING };
-      this.borderMargin  = DEFAULT_CERT_DATA.format.borderMargin;
-      this.fontPairIndex = DEFAULT_CERT_DATA.format.fontPairIndex;
-      this.paletteIndex  = DEFAULT_CERT_DATA.format.paletteIndex;
-      this.sizeMode      = DEFAULT_CERT_DATA.format.sizeMode;
-      this.cardStock     = DEFAULT_CERT_DATA.format.cardStock;
-      this.orientation   = DEFAULT_CERT_DATA.format.orientation;
-      this.borderStyle   = DEFAULT_CERT_DATA.format.borderStyle;
+      this.borderMargin  = f.borderMargin;
+      this.fontPairIndex = f.fontPairIndex;
+      this.paletteIndex  = f.paletteIndex;
+      this.logoIndex     = f.logoIndex;
+      this.sizeMode      = f.sizeMode;
+      this.cardStock     = f.cardStock;
+      this.orientation   = f.orientation;
+      this.borderStyle   = f.borderStyle;
+      this.customLogo    = false;
+      remove('logo');
 
       // Content
       this.content = { ...DEFAULT_CERT_DATA.content, sigs: [...DEFAULT_CERT_DATA.content.sigs] };
@@ -202,6 +208,7 @@ export function initStore() {
       document.querySelector('.body-text').innerHTML        = toHTML(this.content.body);
       renderSigs(this.content.sigs);
 
+      this.applyLogo();
       syncCardStockUI(this.cardStock);
       this.persistState();
     },
@@ -213,6 +220,34 @@ export function initStore() {
       applyCSSVars(this);
       this.persistState();
       syncCardStockUI(this.cardStock);
+    },
+
+    // Picking a built-in logo discards any uploaded one and applies its style preset.
+    setLogo(i) {
+      this.logoIndex = pick(i, LOGOS);
+      this.customLogo = false;
+      remove('logo');
+      const p = PRESETS.find(p => p.logoIndex === this.logoIndex);
+      if (p) {
+        Object.assign(this, presetFormat(p.id));
+        applyCSSVars(this);
+        applyFontPair(FONT_PAIRS[this.fontPairIndex]);
+        applyMode(this, this.sizeMode);
+        syncCardStockUI(this.cardStock);
+      }
+      this.applyLogo();
+      this.persistState();
+    },
+
+    setCustomLogo(dataUrl) {
+      save('logo', dataUrl);
+      this.customLogo = true;
+      this.applyLogo();
+    },
+
+    applyLogo() {
+      document.getElementById('logo-img').src =
+        (this.customLogo && load('logo')) || LOGOS[this.logoIndex].src;
     },
 
     setFontPair(i) {
@@ -242,6 +277,7 @@ export function initStore() {
       this.cardStock = color;
       applyCSSVars(this);
       this.persistState();
+      syncCardStockUI(color);
     },
 
     togglePanel() { this.panelOpen = !this.panelOpen; },
@@ -253,6 +289,7 @@ export function initStore() {
         borderMargin:  this.borderMargin,
         fontPairIndex: this.fontPairIndex,
         paletteIndex:  this.paletteIndex,
+        logoIndex:     this.logoIndex,
         cardStock:     this.cardStock,
         sizeMode:      this.sizeMode,
         orientation:   this.orientation,
@@ -262,7 +299,7 @@ export function initStore() {
 
     addSig() {
       if (this.content.sigs.length >= 3) return;
-      this.content.sigs = [...this.content.sigs, { name: 'Name', title: 'Title, Springfield VFD' }];
+      this.content.sigs = [...this.content.sigs, { ...NEW_SIGNATURE }];
       renderSigs(this.content.sigs);
       this.persistState();
     },
@@ -282,9 +319,10 @@ export function initStore() {
         const f = { ...DEFAULT_CERT_DATA.format, ...saved.format };
         this.fontSizes     = { ...DEFAULT_CERT_DATA.format.fontSizes, ...(f.fontSizes || {}) };
         this.spacing       = { ...DEFAULT_SPACING, ...(f.spacing || {}) };
-        this.borderMargin  = +(f.borderMargin ?? 63);
+        this.borderMargin  = +(f.borderMargin ?? DEFAULT_CERT_DATA.format.borderMargin);
         this.fontPairIndex = pick(f.fontPairIndex, FONT_PAIRS);
         this.paletteIndex  = pick(f.paletteIndex, PALETTES);
+        this.logoIndex     = pick(f.logoIndex, LOGOS);
         this.sizeMode      = f.sizeMode;
         this.cardStock     = f.cardStock;
         this.orientation   = oneOf(f.orientation, ORIENTATIONS, 'portrait');
@@ -311,8 +349,8 @@ export function initStore() {
       renderSigs(this.content.sigs);
 
       // Logo (kept separate from cert_state)
-      const savedLogo = load('logo');
-      if (savedLogo) document.getElementById('logo-img').src = savedLogo;
+      this.customLogo = !!load('logo');
+      this.applyLogo();
 
       // Sync card stock active state
       syncCardStockUI(this.cardStock);

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Certificate Generator</title>
+<title></title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;0,6..96,700;1,6..96,400&family=Crimson+Pro:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link id="fonts-css" rel="stylesheet">  <!-- href set from defaults.json fontsUrl -->
 
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/toolbar.css">
@@ -21,7 +21,7 @@
 <!-- ─── Toolbar ──────────────────────────────────────────── -->
 <div class="toolbar">
 
-  <span class="toolbar-brand">Certificate Generator</span>
+  <span class="toolbar-brand" id="app-title"></span>
 
   <button class="format-trigger-btn"
           @click="$store.cert.togglePanel()"
@@ -32,18 +32,11 @@
       <span class="toolbar-label">Card Stock</span>
       <div class="tb-dropdown" id="cardstock-dropdown">
         <button class="tb-dropdown-btn" id="cardstock-btn">
-          <span class="swatch" id="cardstock-swatch" style="background:#FDFAF2;"></span>
-          <span id="cardstock-label">Ivory</span>
+          <span class="swatch" id="cardstock-swatch"></span>
+          <span id="cardstock-label"></span>
           <svg class="tb-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M0.5 0.5L4 4L7.5 0.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="tb-dropdown-menu" id="cardstock-menu">
-          <button class="tb-dropdown-item active" data-bg="#FDFAF2">
-            <span class="swatch" style="background:#FDFAF2;"></span>Ivory
-          </button>
-          <button class="tb-dropdown-item" data-bg="#FAFAF8">
-            <span class="swatch" style="background:#FAFAF8; border-color:rgba(0,0,0,0.08);"></span>Paper White
-          </button>
-        </div>
+        <div class="tb-dropdown-menu" id="cardstock-menu"><!-- built from config --></div>
       </div>
     </div>
 
@@ -62,10 +55,8 @@
         <button class="print-menu-item" id="load-cert-btn">
           <span class="menu-icon">&#8593;</span>Load Certificate
         </button>
-        <div class="print-menu-divider"></div>
-        <button class="print-menu-item" id="reset-all-btn">
-          <span class="menu-icon">&#8635;</span>Reset All
-        </button>
+        <div class="print-menu-divider" id="reset-divider"></div>
+        <!-- one "Reset to …" item per preset, built from config -->
       </div>
     </div>
 
@@ -91,18 +82,18 @@
           <div class="top-section">
             <div class="cross-wrap">
               <div class="logo-wrap" id="logo-wrap">
-                <img id="logo-img" src="vfd_logo.png" width="160" height="160" style="object-fit:contain; display:block;">
+                <img id="logo-img" alt="" width="160" height="160" style="object-fit:contain; display:block;">
                 <div class="logo-overlay"><span>Change<br>Logo</span></div>
               </div>
               <input type="file" id="logo-input" accept="image/*" style="display:none;">
             </div>
-            <div class="org-name" contenteditable="true" spellcheck="false">Springfield Volunteer Fire Department</div>
+            <div class="org-name" contenteditable="true" spellcheck="false"></div>
             <div class="rule-set">
               <hr class="rule rule-thin">
               <hr class="rule rule-mid">
               <hr class="rule rule-gold">
             </div>
-            <div class="doc-title" contenteditable="true" spellcheck="false">Certificate of Recognition</div>
+            <div class="doc-title" contenteditable="true" spellcheck="false"></div>
             <div class="rule-set" style="margin-bottom:0;">
               <hr class="rule rule-gold">
               <hr class="rule rule-mid">
@@ -113,7 +104,7 @@
           <!-- MIDDLE -->
           <div class="mid-section">
             <div class="presented-to">Presented To</div>
-            <div class="recipient-name" contenteditable="true" spellcheck="false">Jimmy Smith</div>
+            <div class="recipient-name" contenteditable="true" spellcheck="false"></div>
             <div class="orn-divider">
               <div class="orn-line"></div>
               <div class="orn-dot"></div>
@@ -135,7 +126,7 @@
               <hr class="rule rule-mid">
               <hr class="rule rule-thin">
             </div>
-            <div class="presented-by" contenteditable="true" spellcheck="false">Presented by Springfield Volunteer Fire Department</div>
+            <div class="presented-by" contenteditable="true" spellcheck="false"></div>
             <div class="cert-date" contenteditable="true" spellcheck="false"></div>
             <div class="gold-bar"></div>
           </div>
@@ -176,13 +167,12 @@
   <div class="panel-body" x-show="$store.cert.activeTab === 'style'">
 
     <div class="panel-section">
-      <div class="panel-label">Font Style</div>
-      <select class="panel-select" aria-label="Font style"
-              x-effect="$el.value = $store.cert.fontPairIndex"
-              @change="$store.cert.setFontPair($event.target.value)">
-        <option value="0">Classic</option>
-        <option value="1">Modern</option>
-        <option value="2">Formal</option>
+      <div class="panel-label">Logo</div>
+      <select class="panel-select" aria-label="Logo"
+              x-effect="$el.value = $store.cert.customLogo ? 'custom' : $store.cert.logoIndex"
+              @change="$store.cert.setLogo($event.target.value)">
+        <!-- logo options built from config -->
+        <option value="custom" disabled hidden>Uploaded image</option>
       </select>
     </div>
 
@@ -190,10 +180,14 @@
       <div class="panel-label">Color Palette</div>
       <select class="panel-select" aria-label="Color palette"
               x-effect="$el.value = $store.cert.paletteIndex"
-              @change="$store.cert.setPalette($event.target.value)">
-        <option value="0">Crimson &amp; Gold</option>
-        <option value="1">EMS Blue &amp; White</option>
-      </select>
+              @change="$store.cert.setPalette($event.target.value)"></select>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">Font Style</div>
+      <select class="panel-select" aria-label="Font style"
+              x-effect="$el.value = $store.cert.fontPairIndex"
+              @change="$store.cert.setFontPair($event.target.value)"></select>
     </div>
 
     <div class="panel-section">
@@ -464,7 +458,46 @@ import Alpine from 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/module.esm
 import { initStore } from './js/store.js';
 import { initBodyText, makePlainEditable } from './js/body-text.js';
 import { scaleCert, adjustSpacing } from './js/cert-render.js';
-import { save } from './js/storage.js';
+import { APP, FONTS_URL, FONT_PAIRS, PALETTES, LOGOS, CARD_STOCKS, PRESETS } from './js/config.js';
+
+// 0. Build config-driven page parts BEFORE Alpine.start, so each select's
+//    x-effect finds its options when it first sets the value.
+document.title = APP.title || '';
+document.getElementById('app-title').textContent = APP.title || '';
+if (FONTS_URL) document.getElementById('fonts-css').href = FONTS_URL;
+
+function fillSelect(sel, items) {
+  const before = sel.querySelector('option');   // keep trailing static options (e.g. "Uploaded image")
+  items.forEach((item, i) => sel.insertBefore(new Option(item.name, i), before));
+}
+fillSelect(document.querySelector('select[aria-label="Font style"]'),    FONT_PAIRS);
+fillSelect(document.querySelector('select[aria-label="Color palette"]'), PALETTES);
+fillSelect(document.querySelector('select[aria-label="Logo"]'),          LOGOS);
+
+const stockMenu = document.getElementById('cardstock-menu');
+CARD_STOCKS.forEach(c => {
+  const btn = document.createElement('button');
+  btn.className = 'tb-dropdown-item';
+  btn.dataset.bg = c.color;
+  const sw = document.createElement('span');
+  sw.className = 'swatch';
+  sw.style.background = c.color;
+  btn.append(sw, c.name);
+  stockMenu.appendChild(btn);
+});
+
+const resetAnchor = document.getElementById('reset-divider');
+PRESETS.slice().reverse().forEach(p => {
+  const btn = document.createElement('button');
+  btn.className = 'print-menu-item';
+  btn.dataset.reset = p.id;
+  btn.dataset.label = p.label;
+  const icon = document.createElement('span');
+  icon.className = 'menu-icon';
+  icon.textContent = '\u21BB';
+  btn.append(icon, 'Reset to ' + p.label);
+  resetAnchor.after(btn);
+});
 
 // Make Alpine global (needed by store.js and other modules)
 window.Alpine = Alpine;
@@ -560,8 +593,7 @@ document.getElementById('logo-input').addEventListener('change', e => {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
-    document.getElementById('logo-img').src = ev.target.result;
-    save('logo', ev.target.result);
+    Alpine.store('cert').setCustomLogo(ev.target.result);
   };
   reader.readAsDataURL(file);
   e.target.value = '';
@@ -597,12 +629,12 @@ document.getElementById('load-cert-input').addEventListener('change', e => {
   e.target.value = '';
 });
 
-// Reset All button
-document.getElementById('reset-all-btn').addEventListener('click', () => {
-  if (confirm('Are you sure? This will reset all content and formatting back to defaults.')) {
-    Alpine.store('cert').resetAll();
+// Reset buttons: one per preset in defaults.json
+document.querySelectorAll('[data-reset]').forEach(btn => btn.addEventListener('click', () => {
+  if (confirm('Are you sure? This will reset all content and formatting to the ' + btn.dataset.label + ' defaults.')) {
+    Alpine.store('cert').resetAll(btn.dataset.reset);
   }
-});
+}));
 
 // Scale on resize
 window.addEventListener('resize', () => {
@@ -616,6 +648,9 @@ document.fonts.ready.then(() => {
   scaleCert(s.sizeMode, s.orientation);
   adjustSpacing();
 });
+// Font faces load lazily on first use (e.g. switching to Modern), after spacing
+// was measured with the fallback font: measure again once they arrive.
+document.fonts.addEventListener('loadingdone', () => adjustSpacing());
 </script>
 
 </body>

@@ -1,4 +1,16 @@
 // js/config.js
+//
+// Tenant data (text, logos, palettes, fonts, presets, default format) comes
+// from ONE source: DEFAULTS_URL. This module is its only reader; everything
+// else imports the exports below. A tenant deploy overrides that one URL
+// (e.g. a Cloudflare Worker answering /defaults.json from KV) and may point
+// logo `src` values at R2. Layout constants tied to CSS stay in code.
+
+import { validateDefaults } from './validate-defaults.js';
+
+export const DEFAULTS_URL = 'defaults.json';
+
+// ── Layout constants (tied to CSS, not tenant data) ──
 
 // Sizes are given in portrait; certDims() swaps them for landscape.
 export const SIZE_MODES = {
@@ -22,24 +34,6 @@ export function certDims(sizeMode, orientation) {
   };
 }
 
-// Index order is saved in certificates: append new entries, never reorder.
-// The Style tab <option> lists in index.html mirror these arrays.
-export const FONT_PAIRS = [
-  { name: 'Classic', heading: 'Cinzel', bodyFf: 'EB Garamond', fallback: 'Georgia, serif', bodyLh: 1.75 },
-  // Modern: one geometric sans family (Jost), weight and italics do the work.
-  { name: 'Modern',  heading: 'Jost',   bodyFf: 'Jost',        fallback: "'Helvetica Neue', Arial, sans-serif", bodyLh: 1.55 },
-  // Formal: Bodoni Moda headings, the high-contrast engraved look of diplomas
-  // and commissions; Crimson Pro body, a compact old-style serif, so the
-  // paragraph runs no longer than Classic.
-  { name: 'Formal',  heading: 'Bodoni Moda', bodyFf: 'Crimson Pro', fallback: "Georgia, serif", bodyLh: 1.7 },
-];
-
-export const PALETTES = [
-  { name: 'Crimson & Gold',    accent:'#8B0000', accentLt:'#A52020', gold:'#B8953A', cream:'#FDFAF2', ink:'#1A1A1A', inkMid:'#3A3330', inkMuted:'#6B6560' },
-  // EMS: Star of Life blue on white, steel-blue secondary for the fine rules.
-  { name: 'EMS Blue & White',  accent:'#0A4A94', accentLt:'#1D63B5', gold:'#6F94C2', cream:'#FAFAF8', ink:'#0D1B2E', inkMid:'#2A3A50', inkMuted:'#5A6A80' },
-];
-
 export const BORDER_STYLES = [
   { value: 'classic', name: 'Classic' },
   { value: 'lite',    name: 'Lite (corners only)' },
@@ -59,54 +53,68 @@ export const FONT_SIZE_BASES = {
   date:        14,
 };
 
-// Default spacing values in px
-export const DEFAULT_SPACING = {
-  logo:         20,
-  org:          10,
-  title:        12,   // above and below title (equal)
-  presentedTo:   0,   // offset added to auto-calculated margin
-  recipient:     6,   // gap above recipient
-  paragraph:    16,   // uniform gap: above HR, below HR, below paragraph
-  sig:          19,   // gap below signatures
-  presentedBy:  12,   // gap above "Presented By"
-  date:         10,   // above and below date (equal)
-};
+// ── Tenant defaults ──
 
-// Compute tomorrow's date as default
+async function loadDefaults() {
+  try {
+    const res = await fetch(DEFAULTS_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${DEFAULTS_URL}`);
+    return validateDefaults(await res.json(), {
+      borderStyles: BORDER_STYLES.map(b => b.value),
+      orientations: ORIENTATIONS,
+      sizeModes:    Object.keys(SIZE_MODES),
+    });
+  } catch (e) {
+    // Without defaults nothing can render: say so on the page instead of a blank screen.
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;inset:20px;z-index:9999;padding:16px;background:#fff;color:#900;' +
+                        'font:14px/1.5 monospace;white-space:pre-wrap;border:2px solid #900;overflow:auto';
+    box.textContent = `Could not load certificate defaults (${DEFAULTS_URL}):\n\n${e.message}`;
+    document.body.appendChild(box);
+    throw e;
+  }
+}
+
+const D = await loadDefaults();
+
+// Index order is saved in certificates: append new entries, never reorder.
+export const APP           = D.app || {};
+export const FONTS_URL     = D.fontsUrl || '';
+export const FONT_PAIRS    = D.fontPairs;
+export const PALETTES      = D.palettes;
+export const CARD_STOCKS   = D.cardStocks;
+export const LOGOS         = D.logos;
+export const PRESETS       = D.presets;
+export const NEW_SIGNATURE = D.newSignature;
+
+// Style fields a preset sets; used by resetAll() and setLogo().
+export function presetFormat(id) {
+  const p = PRESETS.find(p => p.id === id) || PRESETS.find(p => p.id === D.defaultPreset);
+  return {
+    fontPairIndex: p.fontPairIndex,
+    paletteIndex:  p.paletteIndex,
+    logoIndex:     p.logoIndex,
+    borderStyle:   p.borderStyle,
+    orientation:   p.orientation,
+    cardStock:     PALETTES[p.paletteIndex].cream,
+  };
+}
+export const DEFAULT_PRESET = D.defaultPreset;
+
+// An empty date in the defaults means "tomorrow".
 function tomorrowFormatted() {
   const d = new Date();
   d.setDate(d.getDate() + 1);
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+export const DEFAULT_SPACING = { ...D.format.spacing };
+
 export const DEFAULT_CERT_DATA = {
-  content: {
-    title:       'Certificate of Recognition',
-    orgName:     'Springfield Volunteer Fire Department',
-    recipient:   'Jimmy Smith',
-    body:
-      'In recognition of *exceptional service* and outstanding contributions to the community. ' +
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ' +
-      'ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco ' +
-      'laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in ' +
-      'voluptate velit esse cillum dolore eu fugiat nulla pariatur. *Excepteur sint occaecat* ' +
-      'cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-    presentedBy: 'Presented by Springfield Volunteer Fire Department',
-    date:        tomorrowFormatted(),
-    sigs: [
-      { name: 'Peter Parker', title: 'Photographer' },
-      { name: 'Clark Kent', title: 'Daily Planet, Reporter' },
-    ],
-  },
+  content: { ...D.content, date: D.content.date || tomorrowFormatted() },
   format: {
-    fontSizes: { logo: 1, org: 1, title: 1, recipient: 1, body: 1, presentedTo: 1, sig: 1, presentedBy: 1, date: 1 },
-    spacing:     { ...DEFAULT_SPACING },
-    borderMargin:  63,
-    fontPairIndex: 0,
-    paletteIndex:  0,
-    cardStock:     PALETTES[0].cream,
-    sizeMode:      '85x11',
-    orientation:   'portrait',
-    borderStyle:   'classic',
+    ...D.format,
+    spacing: { ...DEFAULT_SPACING },
+    ...presetFormat(D.defaultPreset),
   },
 };

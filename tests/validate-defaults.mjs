@@ -1,0 +1,20 @@
+// Run: node tests/validate-defaults.mjs
+// Checks defaults.json passes validation and that broken configs are rejected.
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { validateDefaults } from '../js/validate-defaults.js';
+
+const layout = { borderStyles: ['classic', 'lite', 'modern', 'none'], orientations: ['portrait', 'landscape'], sizeModes: ['85x11', '8x10'] };
+const good = JSON.parse(readFileSync(new URL('../defaults.json', import.meta.url)));
+validateDefaults(good, layout);
+
+const broken = mutate => { const d = structuredClone(good); mutate(d); return d; };
+const rejects = (name, d, msg) => assert.throws(() => validateDefaults(d, layout), msg, name);
+rejects('no logos',          broken(d => { d.logos = []; }),                  /"logos" must be a non-empty array/);
+rejects('logo without src',  broken(d => { delete d.logos[0].src; }),         /logos\[0\]\.src/);
+rejects('preset bad index',  broken(d => { d.presets[1].paletteIndex = 99; }), /presets\[1\]\.paletteIndex out of range/);
+rejects('preset bad border', broken(d => { d.presets[0].borderStyle = 'x'; }), /borderStyle unknown/);
+rejects('unknown default',   broken(d => { d.defaultPreset = 'police'; }),    /defaultPreset/);
+rejects('missing content',   broken(d => { delete d.content.orgName; }),      /content/);
+rejects('bad size mode',     broken(d => { d.format.sizeMode = 'A4'; }),      /sizeMode/);
+console.log('validate-defaults: ok');
