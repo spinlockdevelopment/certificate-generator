@@ -100,8 +100,8 @@
   color: var(--ink);
 }
 
-/* ─── Inside message and back cover text ─────────────── */
-/* Text sits high; the rest of the panel stays blank for handwriting. */
+/* ─── Inside ─────────────────────────────────────────── */
+/* Message sits high; the rest of the panel stays blank for handwriting. */
 .card-panel.inside { padding-top: 0.8in; }
 
 .card-message {
@@ -112,7 +112,7 @@
 }
 .card-message em { font-style: italic; color: var(--ink); }
 
-/* Footnote / disclaimer: pinned to the bottom of the inside panel, kept quiet */
+/* Footnote / disclaimer and back cover text: pinned to the bottom of their panel, kept quiet */
 .card-footnote {
   margin-top: auto;
   padding-top: 0.15in;
