@@ -39,6 +39,20 @@
 }
 .toolbar-link:hover { background: var(--ui-raised-hi); border-color: var(--ui-text-2); }
 
+/* app.back: a link back to the host app */
+.toolbar-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-hit);
+  color: var(--ui-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.toolbar-back[hidden] { display: none; }
+.toolbar-back:hover { color: var(--ui-gold); }
+
 .toolbar-right {
   margin-left: auto;
   display: flex;
@@ -259,4 +273,8 @@
   .toolbar-brand, .toolbar-label { display: none; }
   .toolbar-right { gap: 8px; }
   .print-btn { padding: 0 12px; }
+  /* The controls fill the bar: Back floats at the bottom left, out of the way while the Format sheet is open. */
+  .toolbar-back { position: fixed; left: 12px; bottom: 12px; padding: 0 16px; border-radius: 20px;
+    background: var(--ui-bg); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .toolbar-back.panel-open { display: none; }
 }

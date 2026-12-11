@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A single-file HTML certificate of recognition for Jimmy Smith of the Springfield Volunteer Fire Department. Presentation date: **March 18, 2026**. Print target: **8.5" × 11"** (full-page) or **8" × 10"** (centered on 8.5×11 for mat framing), selectable via toolbar toggle.
 
-**Deliverables:** `index.html` + `card.html` + `defaults.json` + `css/` + `js/` + `logos/` — no build step, no dependencies except Google Fonts CDN and Alpine.js CDN.
+**Deliverables:** `index.html` + `card.html` + `defaults.json` + `css/` + `js/` + `logos/` — no build step, no dependencies except Google Fonts CDN; Alpine.js is vendored (`js/vendor/alpine.esm.min.js`, 3.14.9, MIT): no third-party script runs on a host that serves this page beside its sign-in.
 
 ## Viewing & Printing
 
@@ -23,7 +23,7 @@ Palettes and font pairs are defined in `defaults.json` and written to CSS variab
 - Layout: `position: absolute` inside fixed `.cert` container — screen dimensions driven by `--w`/`--h` CSS variables set by JS
 - Two size modes in `SIZE_MODES` (`js/config.js`): `85x11` (816×1056px) and `8x10` (768×960px); `applyMode()` in `js/store.js` handles CSS/scaling; `setSizeMode()` adds persistence
 - **CSS variables:** All design tokens in `css/base.css` `:root`. Format panel sliders write `--font-scale`, `--spacing-scale`, `--border-margin` directly via `applyCSSVars()` in `js/cert-render.js`; derived `--fs-*` and `--mb-*` tokens update via `calc()` automatically
-- **Alpine.js v3** (CDN): `Alpine.store('cert')` in `js/store.js` is the single source of truth for all state — format settings, toolbar controls, signatures, panel open state
+- **Alpine.js v3** (vendored): `Alpine.store('cert')` in `js/store.js` is the single source of truth for all state — format settings, toolbar controls, signatures, panel open state
 - **File structure:** `css/` (base, cert, toolbar, panel, print) + `js/` (config, validate-defaults, storage, cert-render, body-text, store) + `logos/` + `defaults.json` + `tests/`
 - **Format panel:** Always-visible 240px left rail on desktop (≥769px); bottom sheet toggled by Format button on mobile (<769px). `scaleCert()` in `js/cert-render.js` subtracts panel width on desktop.
 - **Single source of defaults: `defaults.json`.** App title, Google Fonts URL, font pairs, palettes, card stocks, logos, presets, default text, new-signature text and default format all live there. `js/config.js` is its only reader (top-level `await fetch`), validates it with `js/validate-defaults.js`, and exports `FONT_PAIRS`, `PALETTES`, `LOGOS`, `PRESETS`, `DEFAULT_CERT_DATA` etc. Never hardcode these values in HTML or JS: `index.html` builds the selects, card stock menu, reset items, title and fonts link from config before `Alpine.start()`. A bad config shows an on-page error instead of a blank page.
@@ -53,7 +53,9 @@ Built-in logos are the `logos` list in `defaults.json`: `logos/vfd_logo.png` (de
 
 ## Tenant deploys (Cloudflare)
 
-The override seam is one URL, `defaults.json`, plus logo `src` values. A tenant deploy (not built yet) can have a Worker answer `/defaults.json` from KV, with this repo's file as the fallback, and serve `/logos/*` from R2, or point `src` at absolute R2 URLs. The page validates the whole object, so the Worker must return a complete JSON document (e.g. this file merged with the tenant's KV values), not individual keys. No code change is needed for a tenant; anything a tenant needs to vary should be added to `defaults.json`, not hardcoded.
+The override seam is one URL, `defaults.json`, plus logo `src` values. A tenant deploy can have a Worker answer `/defaults.json` from KV, with this repo's file as the fallback, and serve `/logos/*` from R2, or point `src` at absolute R2 URLs. The page validates the whole object, so the Worker must return a complete JSON document (e.g. this file merged with the tenant's KV values), not individual keys. No code change is needed for a tenant; anything a tenant needs to vary should be added to `defaults.json`, not hardcoded.
+
+Built: Crouse VFD (github.com/Crouse-VFD/shift-manager) has this repo as the submodule `public/certificate`, served at `/certificate/` to signed-in members only; its Worker merges this `defaults.json`, the department's values and KV `defaults`, and serves `logos/<file>` from KV first. Keep every path relative (the page lives under a folder there). Optional `app.back` `{ href, label }` (validated: `/path` or `https://`) adds a link back to the host app in the toolbar.
 
 ## Pending Items
 

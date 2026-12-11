@@ -5,7 +5,7 @@
 // letter sheet, cut in half, each folded to 4.25 x 5.5 in (A2 envelope).
 // State lives in its own localStorage key; the certificate's is never touched.
 
-import Alpine from 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/module.esm.js';
+import Alpine from './vendor/alpine.esm.min.js';
 import { CARDS, FONTS_URL, FONT_PAIRS, PALETTES, LOGOS, CARD_STOCKS, DEFAULT_CERT_DATA, pick } from './config.js';
 import { applyPalette, applyFontPair, fillSelect } from './cert-render.js';
 import { toHTML, readPlainText, makePlainEditable } from './body-text.js';

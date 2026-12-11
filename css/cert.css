@@ -336,13 +336,13 @@
 .cert.landscape .cross-wrap {
   grid-column: 1;
   grid-row: 1 / span 4;
-  justify-self: end;
-  margin: 0 calc(var(--sp-logo) + 8px) 0 0;   /* Logo spacing slider = gap beside logo */
+  justify-self: center;                         /* in the middle of the space left of the heading */
+  margin: 0 calc(var(--sp-logo) + 8px) 0 0;   /* Logo spacing slider = least gap beside logo */
 }
 .cert.landscape .top-section > :not(.cross-wrap) { grid-column: 2; }
 .cert.landscape #logo-img {
-  width:  calc(120px * var(--logo-scale));
-  height: calc(120px * var(--logo-scale));
+  width:  calc(160px * var(--logo-scale));
+  height: calc(160px * var(--logo-scale));
 }
 .cert.landscape .body-text { width: 86%; }
 .cert.landscape .sig-block { width: 80%; }

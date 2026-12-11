@@ -20,4 +20,7 @@ rejects('bad size mode',     broken(d => { d.format.sizeMode = 'A4'; }),      /s
 rejects('no card types',     broken(d => { d.cards.types = []; }),            /"cards.types" must be a non-empty array/);
 rejects('card without text', broken(d => { delete d.cards.types[0].front; }), /cards\.types\[0\]\.front/);
 rejects('card no footnote',  broken(d => { delete d.cards.footnote; }),         /footnote/);
+rejects('back to script',    broken(d => { d.app.back = { href: 'javascript:alert(1)', label: 'Back' }; }), /app\.back/);
+rejects('back off-site //',  broken(d => { d.app.back = { href: '//evil.example', label: 'Back' }; }), /app\.back/);
+validateDefaults(broken(d => { d.app.back = { href: '/', label: 'Back' }; }), layout);
 console.log('validate-defaults: ok');
