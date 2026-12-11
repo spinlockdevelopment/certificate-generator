@@ -64,3 +64,4 @@ Built: Crouse VFD (github.com/Crouse-VFD/shift-manager) has this repo as the sub
 
 - [ ] Confirm body text is approved by presenting firefighters
 - [ ] Test print on cream card stock — verify crimson and gold render correctly
+- [ ] Test print one card sheet two-sided in each flip mode — check each message lands behind its own card, and that margins clear the cut and fold
