@@ -1,0 +1,179 @@
+/* ─── Folded cards (card.html) ─────────────────────────
+   One letter sheet = two cards. Cut across the middle (5.5in), then fold each
+   8.5 x 5.5in half down its centre to 4.25 x 5.5in (A2 envelope).
+   Page 1 is the outside (back | front), page 2 the inside (blank | message).
+   The lower card is rotated 180deg so the sheet is the same either way up:
+   long-edge and short-edge duplex then both put each inside behind its outside.
+   Keep ink 0.45in clear of every edge, cut and fold: printers cannot print to
+   the edge and duplex registration drifts 1-2mm. */
+
+.sheets {
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.sheet-label {
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-text-2);
+  margin-bottom: 8px;
+}
+
+.sheet {
+  width: 8.5in;
+  height: 11in;
+  zoom: var(--z, 1);                 /* set by fitSheets() in js/card.js */
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  background: var(--cream);
+  box-shadow: 0 10px 50px rgba(0,0,0,0.75);
+  overflow: hidden;
+}
+
+/* Screen-only guides: cut line across, fold line down */
+.sheet::before, .sheet::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.sheet::before { left: 0; right: 0; top: 50%; border-top: 1px dashed rgba(0,0,0,0.35); }
+.sheet::after  { top: 0; bottom: 0; left: 50%; border-left: 1px dotted rgba(0,0,0,0.2); }
+
+.half {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+}
+.half.flip { transform: rotate(180deg); }
+
+.card-panel {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.45in;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* ─── Front ──────────────────────────────────────────── */
+.card-panel.front { justify-content: center; }
+
+.card-logo {
+  width: 1.7in;
+  height: 1.7in;
+  object-fit: contain;
+  margin-bottom: 0.2in;
+}
+
+.card-org {
+  font-family: var(--font-heading);
+  font-size: calc(9.5px * var(--card-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.card-rule {
+  width: 0.6in;
+  border: none;
+  border-top: 1.5px solid var(--gold);
+  margin: 0.16in 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.card-title {
+  font-family: var(--font-heading);
+  font-size: calc(24px * var(--card-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+/* ─── Inside ─────────────────────────────────────────── */
+/* Message sits high; the rest of the panel stays blank for handwriting. */
+.card-panel.inside { padding-top: 0.8in; }
+
+.card-message {
+  font-family: var(--font-body-ff);
+  font-size: calc(16px * var(--card-scale, 1));
+  line-height: var(--body-lh, 1.75);
+  color: var(--ink-mid);
+}
+.card-message em { font-style: italic; color: var(--ink); }
+
+/* Footnote / disclaimer: pinned to the bottom of the inside panel, kept quiet */
+.card-footnote {
+  margin-top: auto;
+  padding-top: 0.15in;
+  font-family: var(--font-body-ff);
+  font-size: calc(9.5px * var(--card-scale, 1));
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.card-org, .card-title, .card-message, .card-footnote {
+  max-width: 100%;
+  white-space: pre-wrap;            /* typed line breaks show as typed */
+  overflow-wrap: break-word;
+}
+
+/* ─── Editable fields ────────────────────────────────── */
+[contenteditable] { outline: none; cursor: text; min-width: 1in; }
+[contenteditable]:hover { box-shadow: 0 0 0 1.5px rgba(184,149,58,0.2); border-radius: 1px; }
+[contenteditable]:focus { box-shadow: 0 0 0 1.5px rgba(184,149,58,0.45); border-radius: 1px; }
+/* An emptied field keeps a faint label so it can still be clicked */
+[contenteditable]:empty::before { content: attr(data-ph); opacity: 0.35; }
+
+/* ─── Cut marks (page 2 only: they end up inside the card) ─── */
+.cut-mark {
+  position: absolute;
+  top: 50%;
+  width: 0.15in;
+  border-top: 0.5pt solid #999;
+}
+.cut-mark.left  { left: 0.25in; }
+.cut-mark.right { right: 0.25in; }
+
+/* ─── Panel checkbox ─────────────────────────────────── */
+.panel-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--ui-hit);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.panel-check input { width: 18px; height: 18px; accent-color: var(--ui-gold); }
+
+.card-print { border-radius: 4px; }
+.print-tip  { white-space: normal; width: 300px; }
+
+/* ─── Print: exactly two letter pages ────────────────── */
+@page { size: 8.5in 11in; margin: 0; }
+
+@media print {
+  body { background: none !important; min-height: 0; }
+  .toolbar, .format-panel, .panel-backdrop, .sheet-label { display: none !important; }
+  .sheets { display: block; margin: 0; padding: 0 !important; min-height: 0; }
+  .sheet {
+    zoom: 1;
+    background: none;               /* the paper is the card stock */
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .sheet-wrap + .sheet-wrap .sheet { break-before: page; }
+  .sheet::before, .sheet::after { display: none; }
+  [contenteditable]:hover, [contenteditable]:focus { box-shadow: none; }
+  [contenteditable]:empty::before { content: none; }
+}

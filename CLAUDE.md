@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A single-file HTML certificate of recognition for Jimmy Smith of the Springfield Volunteer Fire Department. Presentation date: **March 18, 2026**. Print target: **8.5" × 11"** (full-page) or **8" × 10"** (centered on 8.5×11 for mat framing), selectable via toolbar toggle.
 
-**Deliverables:** `index.html` + `defaults.json` + `css/` + `js/` + `logos/` — no build step, no dependencies except Google Fonts CDN and Alpine.js CDN.
+**Deliverables:** `index.html` + `card.html` + `defaults.json` + `css/` + `js/` + `logos/` — no build step, no dependencies except Google Fonts CDN and Alpine.js CDN.
 
 ## Viewing & Printing
 
@@ -36,6 +36,16 @@ Palettes and font pairs are defined in `defaults.json` and written to CSS variab
 - `print-color-adjust: exact` applied to borders and corners for color-critical print rendering
 - Parchment texture: inline SVG `feTurbulence` data URIs — renders on screen, stripped on print via `background-image: none !important`
 - No external images (except the logos). No build step. Works on GitHub Pages via ES modules served over HTTP.
+
+## Folded cards (`card.html`)
+
+Second page, linked from the toolbar: gift, thank-you and invitation cards. `card.html` + `js/card.js` + `css/card.css`; reuses `config.js`, `applyPalette()`, `applyFontPair()`, `fillSelect()` and the body-text helpers. It does not use `.cert`, `store.js` or `print.css`.
+
+- **Sheet:** two identical cards per 8.5×11 sheet. Cut across at 5.5", fold each half to 4.25" × 5.5" (A2 envelope, 4⅜" × 5¾"). Page 1 is the outside (back | front), page 2 the inside (blank | message).
+- **Duplex:** the lower card is rotated 180°, so the sheet reads the same either way up and long-edge or short-edge flip both work. Only the upper card is editable; the lower one mirrors it.
+- **Card types** are `cards.types` in `defaults.json` (`id`, `name`, `front`, `message`); add a type there, no code change. The message uses the same `*em*` markup as the certificate body. `cards.footnote` is the default small grey line at the bottom of the message panel (disclaimer); an empty footnote prints nothing.
+- **State:** localStorage `card_state`, separate from `cert_state`. Style defaults come from `defaultPreset`.
+- **Print safety:** keep ink 0.45" clear of every edge, the cut and the fold. No frames near those lines. Print must stay exactly two pages.
 
 ## Logo
 

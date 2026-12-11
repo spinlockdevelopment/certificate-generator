@@ -6,8 +6,9 @@
 export function validateDefaults(d, { borderStyles, orientations, sizeModes }) {
   const errs = [];
   const list = (k, fields) => {
-    if (!Array.isArray(d?.[k]) || !d[k].length) return errs.push(`"${k}" must be a non-empty array`);
-    d[k].forEach((item, i) => fields.forEach(f => {
+    const arr = k.split('.').reduce((o, part) => o?.[part], d);   // "cards.types" → d.cards.types
+    if (!Array.isArray(arr) || !arr.length) return errs.push(`"${k}" must be a non-empty array`);
+    arr.forEach((item, i) => fields.forEach(f => {
       if (typeof item?.[f] !== 'string' || !item[f]) errs.push(`${k}[${i}].${f} must be a non-empty string`);
     }));
   };
@@ -16,6 +17,9 @@ export function validateDefaults(d, { borderStyles, orientations, sizeModes }) {
   list('cardStocks', ['name', 'color']);
   list('logos',     ['name', 'src']);
   list('presets',   ['id', 'label', 'borderStyle', 'orientation']);
+  list('cards.types', ['id', 'name', 'front', 'message']);
+  if (typeof d?.cards?.title !== 'string' || typeof d.cards.footnote !== 'string')
+    errs.push('"cards" needs string title and footnote (footnote may be empty)');
   const inRange = (v, k) => Number.isInteger(v) && v >= 0 && v < (d[k]?.length ?? 0);
   (Array.isArray(d?.presets) ? d.presets : []).forEach((p, i) => {
     if (!inRange(p.fontPairIndex, 'fontPairs')) errs.push(`presets[${i}].fontPairIndex out of range`);
