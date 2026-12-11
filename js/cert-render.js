@@ -1,5 +1,5 @@
 // js/cert-render.js
-import { PALETTES, BORDER_STYLES, certDims } from './config.js';
+import { APP, CARDS, PALETTES, BORDER_STYLES, certDims } from './config.js';
 import { makePlainEditable } from './body-text.js';
 
 export function applyCSSVars(state) {
@@ -151,4 +151,26 @@ export function renderSigs(data) {
   });
 
   adjustSpacing();
+}
+
+// Title dropdown in the toolbar: names the current page and links to the other.
+// `current` is 'certificate' or 'card'. Opening and closing is the browser's
+// popover; the menu sits in the top layer, so place it under the button.
+export function buildAppMenu(current) {
+  const pages = [
+    { id: 'certificate', title: APP.title || '', href: './' },
+    { id: 'card',        title: CARDS.title,     href: 'card.html' },
+  ];
+  const btn  = document.getElementById('app-title');
+  const menu = document.getElementById('app-menu');
+  document.title = btn.querySelector('span').textContent = pages.find(p => p.id === current).title;
+  pages.forEach(p => {
+    const a = document.createElement('a');
+    a.className = 'tb-dropdown-item';
+    a.href = p.href;
+    a.textContent = p.title;
+    if (p.id === current) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
+    menu.appendChild(a);
+  });
+  menu.addEventListener('beforetoggle', () => { menu.style.left = btn.getBoundingClientRect().left + 'px'; });
 }
