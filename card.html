@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts-css" rel="stylesheet">  <!-- href set from defaults.json fontsUrl -->
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/toolbar.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/card.css">
+</head>
+<body x-data="card">
+
+<!-- ─── Toolbar ──────────────────────────────────────────── -->
+<div class="toolbar">
+  <span class="toolbar-brand" id="app-title"></span>
+  <a class="toolbar-link" href="./">Certificates</a>
+  <button class="format-trigger-btn" @click="panelOpen = !panelOpen">Format</button>
+
+  <div class="toolbar-right">
+    <div class="print-split-wrap">
+      <div class="print-tip">
+        In print dialog: <strong>Two-sided</strong> on &rarr; <strong>More settings</strong> &rarr;
+        uncheck <strong>Headers and footers</strong> &rarr; Margins: <strong>None</strong><br>
+        Then cut the sheet in half and fold each card.
+      </div>
+      <button class="print-btn card-print" @click="print()">Print Cards</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Sheet preview: page 1 = outside, page 2 = inside ───
+     Two identical cards per sheet. The lower card is rotated 180°, so the
+     sheet reads the same either way up and any duplex flip lines up. Only the
+     upper card is editable; the lower one mirrors it. -->
+<div class="cert-page sheets" role="main">
+
+  <div class="sheet-wrap">
+    <div class="sheet-label">Page 1 &middot; outside (back | front)</div>
+    <div class="sheet">
+      <template x-for="i in 2" :key="i">
+        <div class="half" :class="{ flip: i === 2 }" :inert="i === 2">
+          <div class="card-panel"></div>
+          <div class="card-panel front">
+            <img class="card-logo" :src="logoSrc" alt="">
+            <div class="card-org" data-ph="Organization" spellcheck="false"
+                 x-init="editable($el, i)" x-text="s.orgName" @blur="edit('orgName', $el)"></div>
+            <hr class="card-rule">
+            <div class="card-title" data-ph="Front text" spellcheck="false"
+                 x-init="editable($el, i)" x-text="s.front" @blur="edit('front', $el)"></div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div class="sheet-wrap">
+    <div class="sheet-label">Page 2 &middot; inside (blank | message)</div>
+    <div class="sheet">
+      <template x-for="i in 2" :key="i">
+        <div class="half" :class="{ flip: i === 2 }" :inert="i === 2">
+          <div class="card-panel"></div>
+          <div class="card-panel inside">
+            <!-- *asterisks* render as italics; the raw text is shown while editing -->
+            <div class="card-message" data-ph="Message" spellcheck="false"
+                 x-init="editable($el, i)" x-html="html(s.message)"
+                 @focus="$el.textContent = s.message"
+                 @blur="edit('message', $el)"></div>
+            <!-- Optional footnote / disclaimer; leave empty to print nothing -->
+            <div class="card-footnote" data-ph="Footnote (optional)" spellcheck="false"
+                 x-init="editable($el, i)" x-text="s.footnote" @blur="edit('footnote', $el)"></div>
+          </div>
+        </div>
+      </template>
+      <template x-if="s.cutMarks">
+        <div><span class="cut-mark left"></span><span class="cut-mark right"></span></div>
+      </template>
+    </div>
+  </div>
+
+</div>
+
+<div class="panel-backdrop" :class="{ open: panelOpen }" @click="panelOpen = false"></div>
+
+<!-- ─── Format panel ──────────────────────────────────── -->
+<div class="format-panel" :class="{ open: panelOpen }">
+  <div class="panel-handle"></div>
+  <div class="panel-body">
+
+    <div class="panel-section">
+      <div class="panel-label">Card Type</div>
+      <select class="panel-select" aria-label="Card type"
+              x-effect="$el.value = s.typeId"
+              @change="setType($el.value); $el.value = s.typeId"></select>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">Logo</div>
+      <select class="panel-select" aria-label="Logo"
+              x-effect="$el.value = s.logoIndex"
+              @change="set('logoIndex', +$el.value)"></select>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">Color Palette</div>
+      <select class="panel-select" aria-label="Color palette"
+              x-effect="$el.value = s.paletteIndex"
+              @change="setPalette($el.value)"></select>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">Font Style</div>
+      <select class="panel-select" aria-label="Font style"
+              x-effect="$el.value = s.fontPairIndex"
+              @change="set('fontPairIndex', +$el.value)"></select>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">Card Stock</div>
+      <select class="panel-select" aria-label="Card stock"
+              x-effect="$el.value = s.cardStock"
+              @change="set('cardStock', $el.value)"></select>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">Text Size</div>
+      <div class="panel-row">
+        <div class="slider-wrap">
+          <input type="range" min="0.7" max="1.5" step="0.05" aria-label="Text size"
+                 :value="s.textScale" @input="set('textScale', +$el.value)">
+          <span class="slider-tick" style="--p: 0.375"></span>
+        </div>
+        <span class="panel-value" x-text="Math.round(s.textScale * 100) + '%'"></span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <label class="panel-check">
+        <input type="checkbox" :checked="s.cutMarks" @change="set('cutMarks', $el.checked)">
+        Print cut marks
+      </label>
+    </div>
+
+    <button class="panel-reset-btn" @click="reset()">Reset Card</button>
+
+  </div>
+</div>
+
+<script type="module" src="js/card.js"></script>
+</body>
+</html>

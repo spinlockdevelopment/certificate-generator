@@ -24,6 +24,7 @@
   <!-- app.back in defaults.json: a link back to the host app (a Home Screen app has no back button) -->
   <a class="toolbar-back" id="app-back" hidden x-data :class="{ 'panel-open': $store.cert.panelOpen }"></a>
   <span class="toolbar-brand" id="app-title"></span>
+  <a class="toolbar-link wide-only" href="card.html">Cards</a>
 
   <button class="format-trigger-btn"
           @click="$store.cert.togglePanel()"
@@ -237,6 +238,9 @@
                 :disabled="$store.cert.content.sigs.length >= 3">&#43;</button>
       </div>
     </div>
+
+    <!-- Phones: the toolbar has no room for the Cards link -->
+    <a class="panel-reset-btn panel-link narrow-only" href="card.html">Make Cards</a>
 
   </div>
 
@@ -459,7 +463,7 @@
 import Alpine from './js/vendor/alpine.esm.min.js';
 import { initStore } from './js/store.js';
 import { initBodyText, makePlainEditable } from './js/body-text.js';
-import { scaleCert, adjustSpacing } from './js/cert-render.js';
+import { scaleCert, adjustSpacing, fillSelect } from './js/cert-render.js';
 import { APP, FONTS_URL, FONT_PAIRS, PALETTES, LOGOS, CARD_STOCKS, PRESETS } from './js/config.js';
 
 // 0. Build config-driven page parts BEFORE Alpine.start, so each select's
@@ -474,10 +478,6 @@ if (APP.back) {
 }
 if (FONTS_URL) document.getElementById('fonts-css').href = FONTS_URL;
 
-function fillSelect(sel, items) {
-  const before = sel.querySelector('option');   // keep trailing static options (e.g. "Uploaded image")
-  items.forEach((item, i) => sel.insertBefore(new Option(item.name, i), before));
-}
 fillSelect(document.querySelector('select[aria-label="Font style"]'),    FONT_PAIRS);
 fillSelect(document.querySelector('select[aria-label="Color palette"]'), PALETTES);
 fillSelect(document.querySelector('select[aria-label="Logo"]'),          LOGOS);

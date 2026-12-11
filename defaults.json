@@ -45,6 +45,16 @@
   },
   "newSignature": { "name": "Name", "title": "Title, Springfield VFD" },
 
+  "cards": {
+    "title": "Card Generator",
+    "footnote": "Springfield Volunteer Fire Department",
+    "types": [
+      { "id": "gift",   "name": "Gift Card",  "front": "A Gift for You", "message": "Please accept this gift with our thanks for all that you do." },
+      { "id": "thanks", "name": "Thank You",  "front": "Thank You",      "message": "Your generosity and support mean a great deal to all of us. *Thank you.*" },
+      { "id": "invite", "name": "Invitation", "front": "You Are Invited", "message": "Please join us.\n\nDate:\nTime:\nPlace:" }
+    ]
+  },
+
   "format": {
     "fontSizes": { "logo": 1, "org": 1, "title": 1, "recipient": 1, "body": 1, "presentedTo": 1, "sig": 1, "presentedBy": 1, "date": 1 },
     "spacing": { "logo": 20, "org": 10, "title": 12, "presentedTo": 0, "recipient": 6, "paragraph": 16, "sig": 19, "presentedBy": 12, "date": 10 },

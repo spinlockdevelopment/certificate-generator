@@ -1,5 +1,5 @@
 // js/store.js
-import { FONT_PAIRS, PALETTES, LOGOS, PRESETS, CARD_STOCKS, NEW_SIGNATURE, DEFAULT_PRESET, presetFormat, BORDER_STYLES, ORIENTATIONS, DEFAULT_CERT_DATA, DEFAULT_SPACING, certDims } from './config.js';
+import { FONT_PAIRS, PALETTES, LOGOS, PRESETS, CARD_STOCKS, NEW_SIGNATURE, DEFAULT_PRESET, presetFormat, BORDER_STYLES, ORIENTATIONS, DEFAULT_CERT_DATA, DEFAULT_SPACING, certDims, pick } from './config.js';
 
 function syncCardStockUI(bg) {
   const swatch = document.getElementById('cardstock-swatch');
@@ -16,7 +16,6 @@ import { applyCSSVars, applyFontPair, scaleCert, adjustSpacing, renderSigs } fro
 import { toHTML, cleanLegacyBody } from './body-text.js';
 
 // Clamp saved format values to options that exist (old or hand-edited files).
-const pick = (i, list) => (Number.isInteger(+i) && list[+i] ? +i : 0);
 const oneOf = (v, list, dflt) => (list.includes(v) ? v : dflt);
 
 function applyMode(store, mode) {

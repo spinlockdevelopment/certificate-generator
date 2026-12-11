@@ -35,7 +35,17 @@ export function applyCSSVars(state) {
   // Border margin
   r.setProperty('--border-margin', (state.borderMargin ?? 63) + 'px');
 
-  // Palette colors
+  applyPalette(state);
+
+  // Border style + orientation are layout classes on the certificate itself
+  const cert = document.querySelector('.cert');
+  BORDER_STYLES.forEach(b => cert.classList.toggle('border-' + b.value, state.borderStyle === b.value));
+  cert.classList.toggle('landscape',     state.orientation === 'landscape');
+}
+
+// Palette + card stock colors. Shared with the card page, which has no .cert.
+export function applyPalette(state) {
+  const r = document.documentElement.style;
   const p = PALETTES[state.paletteIndex] || PALETTES[0];
   r.setProperty('--accent',    p.accent);
   r.setProperty('--accent-lt', p.accentLt);
@@ -44,11 +54,13 @@ export function applyCSSVars(state) {
   r.setProperty('--ink',       p.ink);
   r.setProperty('--ink-mid',   p.inkMid);
   r.setProperty('--ink-muted', p.inkMuted);
+}
 
-  // Border style + orientation are layout classes on the certificate itself
-  const cert = document.querySelector('.cert');
-  BORDER_STYLES.forEach(b => cert.classList.toggle('border-' + b.value, state.borderStyle === b.value));
-  cert.classList.toggle('landscape',     state.orientation === 'landscape');
+// Fill a <select> from a config list, ahead of any static options it already has
+// (e.g. "Uploaded image"). Option value is the list index unless `value` says otherwise.
+export function fillSelect(sel, items, value = (item, i) => i) {
+  const before = sel.querySelector('option');
+  items.forEach((item, i) => sel.insertBefore(new Option(item.name, value(item, i)), before));
 }
 
 export function applyFontPair(pair) {

@@ -23,6 +23,22 @@
   margin-right: 4px;
 }
 
+/* Link to the other generator page */
+.toolbar-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ui-hit);
+  padding: 0 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  color: var(--ui-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.toolbar-link:hover { background: var(--ui-raised-hi); border-color: var(--ui-text-2); }
+
 /* app.back: a link back to the host app */
 .toolbar-back {
   display: inline-flex;
@@ -60,7 +76,9 @@
 
 /* ─── Shared focus ring for chrome controls ───────── */
 .toolbar button:focus-visible,
+.toolbar a:focus-visible,
 .format-panel button:focus-visible,
+.format-panel a:focus-visible,
 .format-panel select:focus-visible,
 .format-panel input:focus-visible {
   outline: 3px solid var(--ui-gold);
