@@ -23,4 +23,7 @@ rejects('card no footnote',  broken(d => { delete d.cards.footnote; }),         
 rejects('back to script',    broken(d => { d.app.back = { href: 'javascript:alert(1)', label: 'Back' }; }), /app\.back/);
 rejects('back off-site //',  broken(d => { d.app.back = { href: '//evil.example', label: 'Back' }; }), /app\.back/);
 validateDefaults(broken(d => { d.app.back = { href: '/', label: 'Back' }; }), layout);
+rejects('card logo no src',  broken(d => { d.cards.logos = [{ name: 'x' }]; }),   /cards\.logos/);
+validateDefaults(broken(d => { d.cards.logos = []; }), layout);
+validateDefaults(broken(d => { delete d.cards.logos; }), layout);
 console.log('validate-defaults: ok');

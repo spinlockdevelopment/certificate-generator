@@ -48,6 +48,9 @@
   "cards": {
     "title": "Card Generator",
     "footnote": "Springfield Volunteer Fire Department",
+    "logos": [
+      { "name": "Fire Department (Christmas)", "src": "logos/fire_christmas_logo.webp" }
+    ],
     "types": [
       { "id": "gift",   "name": "Gift Card",  "front": "A Gift for You", "message": "Please accept this gift with our thanks for all that you do." },
       { "id": "thanks", "name": "Thank You",  "front": "Thank You",      "message": "Your generosity and support mean a great deal to all of us. *Thank you.*" },
