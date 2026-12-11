@@ -50,6 +50,7 @@
     "footnote": "Springfield Volunteer Fire Department",
     "front": "Thank You",
     "message": "Your generosity and support mean a great deal to all of us. *Thank you.*",
+    "back": "Proudly serving our community.",
     "logos": [
       { "name": "Fire Department (Christmas)", "src": "logos/fire_christmas_logo.webp" }
     ]

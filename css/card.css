@@ -100,8 +100,8 @@
   color: var(--ink);
 }
 
-/* ─── Inside ─────────────────────────────────────────── */
-/* Message sits high; the rest of the panel stays blank for handwriting. */
+/* ─── Inside message and back cover text ─────────────── */
+/* Text sits high; the rest of the panel stays blank for handwriting. */
 .card-panel.inside { padding-top: 0.8in; }
 
 .card-message {

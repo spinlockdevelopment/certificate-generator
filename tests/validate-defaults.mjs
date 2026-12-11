@@ -19,6 +19,7 @@ rejects('missing content',   broken(d => { delete d.content.orgName; }),      /c
 rejects('bad size mode',     broken(d => { d.format.sizeMode = 'A4'; }),      /sizeMode/);
 rejects('no cards block',    broken(d => { delete d.cards; }),                /"cards" needs/);
 rejects('card without text', broken(d => { delete d.cards.front; }),          /"cards" needs/);
+rejects('card no back text', broken(d => { delete d.cards.back; }),            /"cards" needs/);
 rejects('card no footnote',  broken(d => { delete d.cards.footnote; }),         /footnote/);
 rejects('back to script',    broken(d => { d.app.back = { href: 'javascript:alert(1)', label: 'Back' }; }), /app\.back/);
 rejects('back off-site //',  broken(d => { d.app.back = { href: '//evil.example', label: 'Back' }; }), /app\.back/);
