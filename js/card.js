@@ -16,10 +16,12 @@ const SHEET_W = 816, SHEET_H = 1056;   // 8.5 x 11 in at 96 px/in, as sized in c
 // Shared logos plus the card-only ones. Saved by src, so either list can grow.
 const CARD_LOGOS = [...LOGOS, ...(CARDS.logos || [])];
 
-const TEXT_KEYS = ['front', 'message', 'orgName', 'footnote'];
+const TEXT_KEYS = ['front', 'message', 'back', 'orgName', 'footnote'];
+const MARKUP_KEYS = ['message', 'back'];   // *asterisks* render as italics
 const defaultText = () => ({
   front:    CARDS.front,
   message:  CARDS.message,
+  back:     CARDS.back,       // back cover text, styled like the message; empty = none
   orgName:  DEFAULT_CERT_DATA.content.orgName,
   footnote: CARDS.footnote,   // small grey line under the message; empty = none
 });
@@ -132,7 +134,7 @@ Alpine.data('card', () => ({
   edit(i, key, el) {
     const c = this.card(i);
     c[key] = readPlainText(el).trim();
-    if (key === 'message') el.innerHTML = toHTML(c[key]);
+    if (MARKUP_KEYS.includes(key)) el.innerHTML = toHTML(c[key]);
     else el.textContent = c[key];
     this.save();
   },

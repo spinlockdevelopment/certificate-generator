@@ -16,8 +16,8 @@ export function validateDefaults(d, { borderStyles, orientations, sizeModes }) {
   list('cardStocks', ['name', 'color']);
   list('logos',     ['name', 'src']);
   list('presets',   ['id', 'label', 'borderStyle', 'orientation']);
-  if (!['title', 'front', 'message', 'footnote'].every(k => typeof d?.cards?.[k] === 'string'))
-    errs.push('"cards" needs string title, front, message and footnote (footnote may be empty)');
+  if (!['title', 'front', 'message', 'back', 'footnote'].every(k => typeof d?.cards?.[k] === 'string'))
+    errs.push('"cards" needs string title, front, message, back and footnote (back and footnote may be empty)');
   // Optional logos offered on the card page only, after the shared ones; may be empty.
   const cl = d?.cards?.logos;
   if (cl !== undefined && !(Array.isArray(cl) && cl.every(l => l?.name && typeof l.name === 'string' && l?.src && typeof l.src === 'string')))

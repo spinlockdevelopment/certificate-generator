@@ -50,7 +50,13 @@
     <div class="sheet">
       <template x-for="i in 2" :key="i">
         <div class="half">
-          <div class="card-panel"></div>
+          <div class="card-panel inside">
+            <!-- Back cover text, same style and markup as the inside message; leave empty to print nothing -->
+            <div class="card-message" data-ph="Back text (optional)" spellcheck="false"
+                 x-init="editable($el)" x-html="html(card(i).back)"
+                 @focus="$el.textContent = card(i).back"
+                 @blur="edit(i, 'back', $el)"></div>
+          </div>
           <div class="card-panel front">
             <img class="card-logo" :src="s.logo" alt="">
             <div class="card-org" data-ph="Organization" spellcheck="false"
