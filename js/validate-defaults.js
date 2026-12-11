@@ -20,6 +20,10 @@ export function validateDefaults(d, { borderStyles, orientations, sizeModes }) {
   list('cards.types', ['id', 'name', 'front', 'message']);
   if (typeof d?.cards?.title !== 'string' || typeof d.cards.footnote !== 'string')
     errs.push('"cards" needs string title and footnote (footnote may be empty)');
+  // Optional logos offered on the card page only, after the shared ones; may be empty.
+  const cl = d?.cards?.logos;
+  if (cl !== undefined && !(Array.isArray(cl) && cl.every(l => l?.name && typeof l.name === 'string' && l?.src && typeof l.src === 'string')))
+    errs.push('"cards.logos" must be an array of { name, src }');
   const inRange = (v, k) => Number.isInteger(v) && v >= 0 && v < (d[k]?.length ?? 0);
   (Array.isArray(d?.presets) ? d.presets : []).forEach((p, i) => {
     if (!inRange(p.fontPairIndex, 'fontPairs')) errs.push(`presets[${i}].fontPairIndex out of range`);

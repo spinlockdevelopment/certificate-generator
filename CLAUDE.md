@@ -43,7 +43,7 @@ Second page, linked from the toolbar: gift, thank-you and invitation cards. `car
 
 - **Sheet:** two identical cards per 8.5×11 sheet. Cut across at 5.5", fold each half to 4.25" × 5.5" (A2 envelope, 4⅜" × 5¾"). Page 1 is the outside (back | front), page 2 the inside (blank | message).
 - **Duplex:** the lower card is rotated 180°, so the sheet reads the same either way up and long-edge or short-edge flip both work. Only the upper card is editable; the lower one mirrors it.
-- **Card types** are `cards.types` in `defaults.json` (`id`, `name`, `front`, `message`); add a type there, no code change. The message uses the same `*em*` markup as the certificate body. `cards.footnote` is the default small grey line at the bottom of the message panel (disclaimer); an empty footnote prints nothing.
+- **Card types** are `cards.types` in `defaults.json` (`id`, `name`, `front`, `message`); add a type there, no code change. The message uses the same `*em*` markup as the certificate body. Optional `cards.logos` (`name`, `src`) lists logos offered on the card page only, after the shared `logos`; the card saves its logo by `src`, not by index. `logos/fire_christmas_logo.webp` is one (512px WebP with alpha, background removed). `cards.footnote` is the default small grey line at the bottom of the message panel (disclaimer); an empty footnote prints nothing.
 - **State:** localStorage `card_state`, separate from `cert_state`. Style defaults come from `defaultPreset`.
 - **Print safety:** keep ink 0.45" clear of every edge, the cut and the fold. No frames near those lines. Print must stay exactly two pages.
 

@@ -13,6 +13,9 @@ import { toHTML, readPlainText, makePlainEditable } from './body-text.js';
 const KEY = 'card_state';
 const SHEET_W = 816, SHEET_H = 1056;   // 8.5 x 11 in at 96 px/in, as sized in css/card.css
 
+// Shared logos plus the card-only ones. Saved by src, so either list can grow.
+const CARD_LOGOS = [...LOGOS, ...(CARDS.logos || [])];
+
 const typeById = id => CARDS.types.find(t => t.id === id) || CARDS.types[0];
 const typeText = t => ({ typeId: t.id, front: t.front, message: t.message });
 
@@ -23,7 +26,7 @@ function defaults() {
     ...typeText(CARDS.types[0]),
     orgName:       DEFAULT_CERT_DATA.content.orgName,
     footnote:      CARDS.footnote,   // small grey line under the message; empty = none
-    logoIndex:     f.logoIndex,
+    logo:          LOGOS[f.logoIndex].src,
     paletteIndex:  f.paletteIndex,
     fontPairIndex: f.fontPairIndex,
     cardStock:     f.cardStock,
@@ -38,7 +41,10 @@ function loadState() {
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* use defaults */ }
   const s = { ...defaults(), ...saved };
   s.typeId        = typeById(s.typeId).id;
-  s.logoIndex     = pick(s.logoIndex, LOGOS);
+  // A card saved by index (before logos were saved by src), or a logo that no longer exists
+  if (saved.logo === undefined && saved.logoIndex !== undefined) s.logo = LOGOS[pick(saved.logoIndex, LOGOS)].src;
+  if (!CARD_LOGOS.some(l => l.src === s.logo)) s.logo = defaults().logo;
+  delete s.logoIndex;
   s.paletteIndex  = pick(s.paletteIndex, PALETTES);
   s.fontPairIndex = pick(s.fontPairIndex, FONT_PAIRS);
   s.textScale     = Math.min(1.5, Math.max(0.7, +s.textScale || 1));
@@ -64,7 +70,7 @@ document.getElementById('app-title').textContent = CARDS.title;
 if (FONTS_URL) document.getElementById('fonts-css').href = FONTS_URL;
 const sel = name => document.querySelector(`select[aria-label="${name}"]`);
 fillSelect(sel('Card type'),     CARDS.types, t => t.id);
-fillSelect(sel('Logo'),          LOGOS);
+fillSelect(sel('Logo'),          CARD_LOGOS, l => l.src);
 fillSelect(sel('Color palette'), PALETTES);
 fillSelect(sel('Font style'),    FONT_PAIRS);
 fillSelect(sel('Card stock'),    CARD_STOCKS, c => c.color);
@@ -75,7 +81,6 @@ Alpine.data('card', () => ({
 
   init() { this.apply(); },
 
-  get logoSrc() { return LOGOS[this.s.logoIndex].src; },
   html(raw) { return toHTML(raw); },
 
   apply() {
