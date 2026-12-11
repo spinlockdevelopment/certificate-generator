@@ -23,8 +23,12 @@
 
   <!-- app.back in defaults.json: a link back to the host app (a Home Screen app has no back button) -->
   <a class="toolbar-back" id="app-back" hidden x-data :class="{ 'panel-open': $store.cert.panelOpen }"></a>
-  <span class="toolbar-brand" id="app-title"></span>
-  <a class="toolbar-link wide-only" href="card.html">Cards</a>
+  <!-- Page switcher, built by buildAppMenu(); hidden on phones, where the Style panel has the link -->
+  <button class="toolbar-brand app-menu-btn" id="app-title" popovertarget="app-menu">
+    <span></span>
+    <svg class="tb-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M0.5 0.5L4 4L7.5 0.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="app-menu" id="app-menu" popover></div>
 
   <button class="format-trigger-btn"
           @click="$store.cert.togglePanel()"
@@ -239,7 +243,7 @@
       </div>
     </div>
 
-    <!-- Phones: the toolbar has no room for the Cards link -->
+    <!-- Phones: the toolbar has no room for the page switcher -->
     <a class="panel-reset-btn panel-link narrow-only" href="card.html">Make Cards</a>
 
   </div>
@@ -463,13 +467,12 @@
 import Alpine from './js/vendor/alpine.esm.min.js';
 import { initStore } from './js/store.js';
 import { initBodyText, makePlainEditable } from './js/body-text.js';
-import { scaleCert, adjustSpacing, fillSelect } from './js/cert-render.js';
+import { scaleCert, adjustSpacing, fillSelect, buildAppMenu } from './js/cert-render.js';
 import { APP, FONTS_URL, FONT_PAIRS, PALETTES, LOGOS, CARD_STOCKS, PRESETS } from './js/config.js';
 
 // 0. Build config-driven page parts BEFORE Alpine.start, so each select's
 //    x-effect finds its options when it first sets the value.
-document.title = APP.title || '';
-document.getElementById('app-title').textContent = APP.title || '';
+buildAppMenu('certificate');
 if (APP.back) {
   const back = document.getElementById('app-back');
   back.href = APP.back.href;

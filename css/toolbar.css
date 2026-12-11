@@ -23,7 +23,39 @@
   margin-right: 4px;
 }
 
-/* Link to the other generator page */
+/* The brand is the page switcher: a button that opens .app-menu (a popover) */
+.app-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ui-hit);
+  padding: 0 8px;
+  margin-left: -8px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.app-menu-btn:hover { background: var(--ui-raised); border-color: var(--ui-border); }
+.app-menu-btn .tb-chevron { color: var(--ui-gold); }
+
+.app-menu {
+  position: fixed;
+  inset: 50px auto auto 12px;      /* left is set by buildAppMenu() when it opens */
+  margin: 0;
+  padding: 0;
+  min-width: 220px;
+  background: var(--ui-raised);
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  overflow: hidden;
+  font-family: var(--ui-font);
+}
+.app-menu a { text-decoration: none; }
+.app-menu a:focus-visible { outline: 3px solid var(--ui-gold); outline-offset: -3px; }
+
+/* Link to the other generator page (phones) */
 .toolbar-link {
   display: inline-flex;
   align-items: center;

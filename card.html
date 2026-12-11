@@ -18,14 +18,19 @@
 
 <!-- ─── Toolbar ──────────────────────────────────────────── -->
 <div class="toolbar">
-  <span class="toolbar-brand" id="app-title"></span>
-  <a class="toolbar-link" href="./">Certificates</a>
+  <!-- Page switcher, built by buildAppMenu(); hidden on phones, where the link below replaces it -->
+  <button class="toolbar-brand app-menu-btn" id="app-title" popovertarget="app-menu">
+    <span></span>
+    <svg class="tb-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M0.5 0.5L4 4L7.5 0.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="app-menu" id="app-menu" popover></div>
+  <a class="toolbar-link narrow-only" href="./">Certificates</a>
   <button class="format-trigger-btn" @click="panelOpen = !panelOpen">Format</button>
 
   <div class="toolbar-right">
     <div class="print-split-wrap">
       <div class="print-tip">
-        In print dialog: <strong>Two-sided</strong> on &rarr; <strong>More settings</strong> &rarr;
+        In print dialog: <strong>Two-sided</strong>, flip on <strong>long edge</strong> &rarr; <strong>More settings</strong> &rarr;
         uncheck <strong>Headers and footers</strong> &rarr; Margins: <strong>None</strong><br>
         Then cut the sheet in half and fold each card.
       </div>
@@ -35,24 +40,23 @@
 </div>
 
 <!-- ─── Sheet preview: page 1 = outside, page 2 = inside ───
-     Two identical cards per sheet. The lower card is rotated 180°, so the
-     sheet reads the same either way up and any duplex flip lines up. Only the
-     upper card is editable; the lower one mirrors it. -->
+     Two cards per sheet, both upright, so print two-sided with a long-edge
+     flip. card(i) is the text of card i; linked cards share the top one's. -->
 <div class="cert-page sheets" role="main">
 
   <div class="sheet-wrap">
     <div class="sheet-label">Page 1 &middot; outside (back | front)</div>
     <div class="sheet">
       <template x-for="i in 2" :key="i">
-        <div class="half" :class="{ flip: i === 2 }" :inert="i === 2">
+        <div class="half">
           <div class="card-panel"></div>
           <div class="card-panel front">
             <img class="card-logo" :src="s.logo" alt="">
             <div class="card-org" data-ph="Organization" spellcheck="false"
-                 x-init="editable($el, i)" x-text="s.orgName" @blur="edit('orgName', $el)"></div>
+                 x-init="editable($el)" x-text="card(i).orgName" @blur="edit(i, 'orgName', $el)"></div>
             <hr class="card-rule">
             <div class="card-title" data-ph="Front text" spellcheck="false"
-                 x-init="editable($el, i)" x-text="s.front" @blur="edit('front', $el)"></div>
+                 x-init="editable($el)" x-text="card(i).front" @blur="edit(i, 'front', $el)"></div>
           </div>
         </div>
       </template>
@@ -63,17 +67,17 @@
     <div class="sheet-label">Page 2 &middot; inside (blank | message)</div>
     <div class="sheet">
       <template x-for="i in 2" :key="i">
-        <div class="half" :class="{ flip: i === 2 }" :inert="i === 2">
+        <div class="half">
           <div class="card-panel"></div>
           <div class="card-panel inside">
             <!-- *asterisks* render as italics; the raw text is shown while editing -->
             <div class="card-message" data-ph="Message" spellcheck="false"
-                 x-init="editable($el, i)" x-html="html(s.message)"
-                 @focus="$el.textContent = s.message"
-                 @blur="edit('message', $el)"></div>
+                 x-init="editable($el)" x-html="html(card(i).message)"
+                 @focus="$el.textContent = card(i).message"
+                 @blur="edit(i, 'message', $el)"></div>
             <!-- Optional footnote / disclaimer; leave empty to print nothing -->
             <div class="card-footnote" data-ph="Footnote (optional)" spellcheck="false"
-                 x-init="editable($el, i)" x-text="s.footnote" @blur="edit('footnote', $el)"></div>
+                 x-init="editable($el)" x-text="card(i).footnote" @blur="edit(i, 'footnote', $el)"></div>
           </div>
         </div>
       </template>
@@ -93,10 +97,11 @@
   <div class="panel-body">
 
     <div class="panel-section">
-      <div class="panel-label">Card Type</div>
-      <select class="panel-select" aria-label="Card type"
-              x-effect="$el.value = s.typeId"
-              @change="setType($el.value); $el.value = s.typeId"></select>
+      <label class="panel-check">
+        <input type="checkbox" :checked="s.linked" @change="setLinked($el.checked); $el.checked = s.linked">
+        Link top and bottom cards
+      </label>
+      <div class="panel-hint" x-text="s.linked ? 'Editing either card changes both.' : 'Each card has its own text.'"></div>
     </div>
 
     <div class="panel-section">
@@ -104,13 +109,6 @@
       <select class="panel-select" aria-label="Logo"
               x-effect="$el.value = s.logo"
               @change="set('logo', $el.value)"></select>
-    </div>
-
-    <div class="panel-section">
-      <div class="panel-label">Color Palette</div>
-      <select class="panel-select" aria-label="Color palette"
-              x-effect="$el.value = s.paletteIndex"
-              @change="setPalette($el.value)"></select>
     </div>
 
     <div class="panel-section">

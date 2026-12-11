@@ -86,7 +86,7 @@ export const CARD_STOCKS   = D.cardStocks;
 export const LOGOS         = D.logos;
 export const PRESETS       = D.presets;
 export const NEW_SIGNATURE = D.newSignature;
-export const CARDS         = D.cards;   // folded-card page: title + card types
+export const CARDS         = D.cards;   // folded-card page: title, default text, card-only logos
 
 // Clamp a saved index to an entry that exists (old or hand-edited data).
 export const pick = (i, list) => (Number.isInteger(+i) && list[+i] ? +i : 0);

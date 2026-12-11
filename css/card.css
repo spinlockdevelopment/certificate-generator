@@ -1,9 +1,9 @@
 /* ─── Folded cards (card.html) ─────────────────────────
-   One letter sheet = two cards. Cut across the middle (5.5in), then fold each
-   8.5 x 5.5in half down its centre to 4.25 x 5.5in (A2 envelope).
+   One letter sheet = two cards, both upright. Cut across the middle (5.5in),
+   then fold each 8.5 x 5.5in half down its centre to 4.25 x 5.5in (A2 envelope).
    Page 1 is the outside (back | front), page 2 the inside (blank | message).
-   The lower card is rotated 180deg so the sheet is the same either way up:
-   long-edge and short-edge duplex then both put each inside behind its outside.
+   Print two-sided with a LONG-edge flip: that puts each message behind its own
+   back cover. A short-edge flip swaps the two cards and turns them upside down.
    Keep ink 0.45in clear of every edge, cut and fold: printers cannot print to
    the edge and duplex registration drifts 1-2mm. */
 
@@ -47,7 +47,6 @@
   grid-template-columns: 1fr 1fr;
   min-height: 0;
 }
-.half.flip { transform: rotate(180deg); }
 
 .card-panel {
   min-width: 0;
@@ -155,6 +154,8 @@
   cursor: pointer;
 }
 .panel-check input { width: 18px; height: 18px; accent-color: var(--ui-gold); }
+
+.panel-hint { font-size: 13px; color: var(--ui-text-2); }
 
 .card-print { border-radius: 4px; }
 .print-tip  { white-space: normal; width: 300px; }

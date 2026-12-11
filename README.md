@@ -64,7 +64,7 @@ The selected size is saved and restored automatically.
 | File | Purpose |
 |---|---|
 | `index.html` | Page structure; lists and text are filled from `defaults.json` |
-| `card.html` | Folded cards (gift, thank you, invitation): two per letter sheet, cut in half, fold to 4.25 × 5.5 in (A2 envelope). Card types are `cards.types` in `defaults.json` |
+| `card.html` | Folded cards (default: Thank You): two per letter sheet, cut in half, fold to 4.25 × 5.5 in (A2 envelope). Print two-sided, long-edge flip. The two cards can share one text or differ. Default text is `cards` in `defaults.json` |
 | `defaults.json` | The single source of defaults: title, text, logos, palettes, fonts, card stocks, presets, sizes and spacing |
 | `js/`, `css/` | Logic and styles |
 | `logos/vfd_logo.png` | Fire Department logo (default) |

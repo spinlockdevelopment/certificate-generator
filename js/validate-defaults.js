@@ -6,9 +6,8 @@
 export function validateDefaults(d, { borderStyles, orientations, sizeModes }) {
   const errs = [];
   const list = (k, fields) => {
-    const arr = k.split('.').reduce((o, part) => o?.[part], d);   // "cards.types" → d.cards.types
-    if (!Array.isArray(arr) || !arr.length) return errs.push(`"${k}" must be a non-empty array`);
-    arr.forEach((item, i) => fields.forEach(f => {
+    if (!Array.isArray(d?.[k]) || !d[k].length) return errs.push(`"${k}" must be a non-empty array`);
+    d[k].forEach((item, i) => fields.forEach(f => {
       if (typeof item?.[f] !== 'string' || !item[f]) errs.push(`${k}[${i}].${f} must be a non-empty string`);
     }));
   };
@@ -17,9 +16,8 @@ export function validateDefaults(d, { borderStyles, orientations, sizeModes }) {
   list('cardStocks', ['name', 'color']);
   list('logos',     ['name', 'src']);
   list('presets',   ['id', 'label', 'borderStyle', 'orientation']);
-  list('cards.types', ['id', 'name', 'front', 'message']);
-  if (typeof d?.cards?.title !== 'string' || typeof d.cards.footnote !== 'string')
-    errs.push('"cards" needs string title and footnote (footnote may be empty)');
+  if (!['title', 'front', 'message', 'footnote'].every(k => typeof d?.cards?.[k] === 'string'))
+    errs.push('"cards" needs string title, front, message and footnote (footnote may be empty)');
   // Optional logos offered on the card page only, after the shared ones; may be empty.
   const cl = d?.cards?.logos;
   if (cl !== undefined && !(Array.isArray(cl) && cl.every(l => l?.name && typeof l.name === 'string' && l?.src && typeof l.src === 'string')))
