@@ -30,8 +30,9 @@
   <div class="toolbar-right">
     <div class="print-split-wrap">
       <div class="print-tip">
-        In print dialog: <strong>Two-sided</strong>, flip on <strong>long edge</strong> &rarr; <strong>More settings</strong> &rarr;
+        In print dialog: <strong>Two-sided</strong> &rarr; <strong>More settings</strong> &rarr;
         uncheck <strong>Headers and footers</strong> &rarr; Margins: <strong>None</strong><br>
+        The lower card prints upside down so either flip works; if the two cards differ, flip on the <strong>long edge</strong>.<br>
         Then cut the sheet in half and fold each card.
       </div>
       <button class="print-btn card-print" @click="print()">Print Cards</button>
@@ -40,8 +41,8 @@
 </div>
 
 <!-- ─── Sheet preview: page 1 = outside, page 2 = inside ───
-     Two cards per sheet, both upright, so print two-sided with a long-edge
-     flip. card(i) is the text of card i; linked cards share the top one's. -->
+     Two cards per sheet, both upright here; print CSS rotates the lower one
+     (css/card.css). card(i) is the text of card i; linked cards share the top one's. -->
 <div class="cert-page sheets" role="main">
 
   <div class="sheet-wrap">
@@ -101,7 +102,7 @@
         <input type="checkbox" :checked="s.linked" @change="setLinked($el.checked); $el.checked = s.linked">
         Link top and bottom cards
       </label>
-      <div class="panel-hint" x-text="s.linked ? 'Editing either card changes both.' : 'Each card has its own text.'"></div>
+      <div class="panel-hint" x-text="s.linked ? 'Editing either card changes both.' : 'Each card has its own text. Print with a long-edge flip.'"></div>
     </div>
 
     <div class="panel-section">

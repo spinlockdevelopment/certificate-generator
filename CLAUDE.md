@@ -42,8 +42,8 @@ Palettes and font pairs are defined in `defaults.json` and written to CSS variab
 Second page for folded cards (default text: Thank You). `card.html` + `js/card.js` + `css/card.css`; reuses `config.js`, `applyPalette()`, `applyFontPair()`, `fillSelect()` and the body-text helpers. It does not use `.cert`, `store.js` or `print.css`.
 
 - **Page switcher:** the toolbar title on both pages is a dropdown (`buildAppMenu()` in `js/cert-render.js`, a native `popover`) listing `app.title` and `cards.title`. It is hidden at ≤560px; phones use the "Make Cards" link in the Style panel and the "Certificates" toolbar link instead.
-- **Sheet:** two cards per 8.5×11 sheet, both upright. Cut across at 5.5", fold each half to 4.25" × 5.5" (A2 envelope, 4⅜" × 5¾"). Page 1 is the outside (back | front), page 2 the inside (blank | message).
-- **Duplex:** print two-sided with a **long-edge** flip. A short-edge flip puts each message behind the other card, upside down.
+- **Sheet:** two cards per 8.5×11 sheet. Cut across at 5.5", fold each half to 4.25" × 5.5" (A2 envelope, 4⅜" × 5¾"). Page 1 is the outside (back | front), page 2 the inside (blank | message).
+- **Duplex:** both cards are upright on screen; print CSS rotates the lower one 180° (`.half + .half`), so the sheet reads the same either way up and long-edge or short-edge flip both work for linked cards. With a short-edge flip the two insides swap cards, so unlinked cards that differ need a long-edge flip.
 - **Linked cards:** `linked` (default on) makes both cards show and edit `cards[0]`; off, each card has its own text (`cards[0]` top, `cards[1]` bottom). Logo, font, stock and text size are shared.
 - **Default text** is `cards.front`, `cards.message` and `cards.footnote` in `defaults.json`. The message uses the same `*em*` markup as the certificate body. Optional `cards.logos` (`name`, `src`) lists logos offered on the card page only, after the shared `logos`; the card saves its logo by `src`, not by index. `logos/fire_christmas_logo.webp` is one (512px WebP with alpha, background removed). An empty footnote prints nothing.
 - **Colours:** no palette picker; cards use the default preset's palette.
