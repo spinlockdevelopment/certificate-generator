@@ -91,7 +91,7 @@ Browser certificate generator for Springfield VFD (fire) and EMS awards, plus a 
 - Cards: read [agents-cards.md](agents-cards.md) first.
 
 ## Next
-Card back text moved to the bottom in the footnote style (PR #13, merged). Next: the user prints test sheets on card stock (see `AGENTS-VERIFY.md`). Then the P2 items in `AGENTS-BACKLOG.md`.
+Printing on card stock is checked and works. Next: the P2 items in `AGENTS-BACKLOG.md`.
 
 ## Notes & Pointers
 - [AGENTS-VERIFY.md](AGENTS-VERIFY.md) — checks only a person can make
